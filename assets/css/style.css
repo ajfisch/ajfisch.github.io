@@ -1,10 +1,10 @@
 /* Adam Fisch — personal academic website */
 
 :root {
-  --bg: #fcfbf8;
+  --bg: #fdfcfa;
   --bg-elevated: #ffffff;
   --bg-card: #ffffff;
-  --bg-subtle: #f4f1ea;
+  --bg-subtle: #f7f5f0;
   --bg-nav: #1b2a3d;
   --text: #181c22;
   --text-secondary: #404854;
@@ -688,7 +688,7 @@ h1, h2, h3, .hero-role, .page-subtitle {
 }
 
 .market-stage {
-  background-color: #faf8f4;
+  background-color: #fcfbf8;
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 16px 16px 14px;
