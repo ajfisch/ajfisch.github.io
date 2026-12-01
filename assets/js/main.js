@@ -207,20 +207,20 @@ ${venueLine}
     return `
       <article class="pub-card" id="paper-${p.id}">
         <div class="pub-summary" role="button" tabindex="0" aria-expanded="false">
-          <div>
-            <h4 class="pub-title">${p.title}</h4>
-            <p class="pub-authors">${formatAuthors(p.authors)}</p>
+          <h4 class="pub-title">${p.title}</h4>
+          <p class="pub-authors">${formatAuthors(p.authors)}</p>
+          <div class="pub-bottom-row">
             <div class="pub-meta">
               <span class="venue-badge ${p.preprint ? "preprint" : ""}">${venueLabel}</span>
               ${p.award ? `<span class="award-badge">${p.award}</span>` : ""}
             </div>
-          </div>
-          <div class="pub-actions">
-            <a class="pub-link-btn" href="https://arxiv.org/abs/${p.arxiv}" target="_blank" rel="noopener">arXiv</a>
-            <a class="pub-link-btn" href="https://arxiv.org/pdf/${p.arxiv}.pdf" target="_blank" rel="noopener">PDF</a>
-            <a class="pub-link-btn" href="${scholarUrl}" target="_blank" rel="noopener">Scholar</a>
-            ${p.code ? `<a class="pub-link-btn" href="${p.code}" target="_blank" rel="noopener">Code</a>` : ""}
-            <span class="pub-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <div class="pub-actions">
+              <a class="pub-link-btn" href="https://arxiv.org/abs/${p.arxiv}" target="_blank" rel="noopener">arXiv</a>
+              <a class="pub-link-btn" href="https://arxiv.org/pdf/${p.arxiv}.pdf" target="_blank" rel="noopener">PDF</a>
+              <a class="pub-link-btn" href="${scholarUrl}" target="_blank" rel="noopener">Scholar</a>
+              ${p.code ? `<a class="pub-link-btn" href="${p.code}" target="_blank" rel="noopener">Code</a>` : ""}
+              <span class="pub-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </div>
           </div>
         </div>
         <div class="pub-details">
