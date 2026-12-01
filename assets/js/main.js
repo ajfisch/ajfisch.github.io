@@ -25,6 +25,7 @@
   const label = (t) => TOPIC_LABELS[t] || t;
 
   let activeTopic = "All";
+  let hoveredTopic = null;
   let searchQuery = "";
   let awardsOnly = false;
 
@@ -80,212 +81,346 @@ ${venueLine}
 }`;
   }
 
+  function paperTime(p) {
+    const m = (p.arxiv || "").match(/^(\d{2})(\d{2})\./);
+    if (m) {
+      const ay = 2000 + parseInt(m[1], 10);
+      const am = Math.max(1, Math.min(12, parseInt(m[2], 10)));
+      if (ay === p.year) {
+        return p.year + (am - 0.5) / 12;
+      }
+      if (ay < p.year) {
+        return p.year + 0.16;
+      }
+    }
+    return p.year + 0.5;
+  }
+
+  function edgeTaper(t, tMin, tMax, pad) {
+    if (t <= tMin || t >= tMax) return 0;
+    if (t < tMin + pad) {
+      const u = (t - tMin) / pad;
+      return 0.5 - 0.5 * Math.cos(Math.PI * u);
+    }
+    if (t > tMax - pad) {
+      const u = (tMax - t) / pad;
+      return 0.5 - 0.5 * Math.cos(Math.PI * u);
+    }
+    return 1;
+  }
+
+  function buildPolyline(pts) {
+    if (pts.length < 2) return "";
+    let d = `M ${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
+    for (let i = 1; i < pts.length; i++) {
+      d += ` L ${pts[i][0].toFixed(2)} ${pts[i][1].toFixed(2)}`;
+    }
+    return d;
+  }
+
+  function buildWaveSegments(ts, vals, globalMax, timeX, baseY, maxPeakH) {
+    const thresh = globalMax * 0.012;
+    const segments = [];
+    let cur = null;
+
+    for (let i = 0; i < ts.length; i++) {
+      const v = vals[i];
+      if (v > thresh) {
+        if (!cur) {
+          cur = [];
+          if (i > 0) cur.push([timeX(ts[i - 1]), baseY]);
+        }
+        cur.push([timeX(ts[i]), baseY - (v / globalMax) * maxPeakH]);
+      } else if (cur) {
+        cur.push([timeX(ts[i]), baseY]);
+        segments.push(cur);
+        cur = null;
+      }
+    }
+    if (cur) {
+      cur.push([timeX(ts[ts.length - 1]), baseY]);
+      segments.push(cur);
+    }
+    return segments;
+  }
+
   function renderTimeline() {
     const wrap = document.getElementById("pub-timeline");
     if (!wrap || !window.PUBLICATIONS) return;
 
-    const rows = [
-      { topic: "Multi-Agent & Routing",     color: "#24518c" },
-      { topic: "Reasoning & Collaboration", color: "#2f6f5e" },
-      { topic: "Efficient Evaluation",      color: "#5b5ea6" },
-      { topic: "Alignment",                 color: "#8b5a3c" },
-      { topic: "Efficient Inference",       color: "#2b6cb0" },
-      { topic: "Uncertainty & Conformal",   color: "#2c7a7b" },
-      { topic: "QA & NLP",                  color: "#64748b" }
+    const series = [
+      { topic: "QA & NLP",                  color: "#64748b", id: "qa" },
+      { topic: "Uncertainty & Conformal",   color: "#2c7a7b", id: "unc" },
+      { topic: "Efficient Inference",       color: "#2b6cb0", id: "inf" },
+      { topic: "Alignment",                 color: "#9a5a3a", id: "aln" },
+      { topic: "Efficient Evaluation",      color: "#5b5ea6", id: "evl" },
+      { topic: "Reasoning & Collaboration", color: "#2f6f5e", id: "col" },
+      { topic: "Multi-Agent & Routing",     color: "#24518c", id: "mar" }
     ];
-
-    // Quiet direct callouts on landmark papers (side: -1 left, +1 right)
-    const CALLOUTS = {
-      "fisch2026pandora":     { text: "Pandora's Box", side: -1 },
-      "eisenstein2025dontlie":{ text: "Don't Lie",     side: -1 },
-      "fisch2024stratified":  { text: "Stratified PPI",side: -1 },
-      "fisch2026collabeval":  { text: "CollabEval",    side: -1, rowOff: -1 },
-      "eisenstein2024herding":{ text: "Reward Hacking",side: -1 },
-      "schuster2022calm":     { text: "CALM",          side: -1 },
-      "bae2025mor":           { text: "MoR",           side: 1 },
-      "angelopoulos2024crc":  { text: "CRC",           side: 1 },
-      "gao2021lm-bff":        { text: "LM-BFF",        side: 1 },
-      "chen2017drqa":         { text: "DrQA",          side: 1 }
-    };
 
     const minY = 2016;
     const maxY = 2026;
-    const labelX = 122;
-    const xStart = 144;
-    const xEnd = 804;
-    const rowH = 24;
-    const topPad = 10;
-    const axisY = topPad + rows.length * rowH + 8;
-    const eraY = axisY + 23;
-    const svgH = eraY + 14;
-    const yearX = (yr) => xStart + ((yr - minY) / (maxY - minY)) * (xEnd - xStart);
+    const tMin = 2016.0;
+    const tMax = 2027.0;
 
-    // Subtle vertical year hairlines & bottom axis
-    let grid = `<line x1="${xStart - 10}" y1="${axisY - 4}" x2="${xEnd + 10}" y2="${axisY - 4}" stroke="#e3dfd7" stroke-width="1" />`;
+    const plotW = 700;
+    const xStart = 8;
+    const xEnd = plotW - 10;
+
+    const topPad = 34;
+    const rowStep = 14.5;
+    const maxPeakH = 37;
+    const axisY = topPad + (series.length - 1) * rowStep;
+    const yearTextY = axisY + 14;
+    const eraY = axisY + 25;
+    const svgH = eraY + 15;
+
+    const timeX = (t) => xStart + ((t - tMin) / (tMax - tMin)) * (xEnd - xStart);
+    const yearCenterX = (yr) => timeX(yr + 0.5);
+
+    const N = 220;
+    const sigma = 0.54;
+    const ts = Array.from({ length: N }, (_, i) => tMin + (i / (N - 1)) * (tMax - tMin));
+
+    const seriesData = series.map((s) => {
+      const papers = window.PUBLICATIONS.filter((p) => {
+        if (!p.topics.includes(s.topic)) return false;
+        if (awardsOnly && !p.award) return false;
+        return true;
+      });
+      const pts = papers.map(paperTime);
+      const vals = ts.map((t) => {
+        if (!pts.length) return 0;
+        let sum = 0;
+        for (let i = 0; i < pts.length; i++) {
+          const d = (t - pts[i]) / sigma;
+          sum += Math.exp(-0.5 * d * d);
+        }
+        return sum * edgeTaper(t, tMin, tMax, 0.45);
+      });
+      const years = papers.map((p) => p.year);
+      const awards = papers.filter((p) => p.award).length;
+      return {
+        ...s,
+        papers,
+        count: papers.length,
+        minYr: years.length ? Math.min(...years) : null,
+        maxYr: years.length ? Math.max(...years) : null,
+        awards,
+        vals
+      };
+    });
+
+    let globalMax = 0;
+    seriesData.forEach((s) => {
+      for (let i = 0; i < s.vals.length; i++) {
+        if (s.vals[i] > globalMax) globalMax = s.vals[i];
+      }
+    });
+    if (globalMax <= 0) globalMax = 1;
+
+    const defs = seriesData
+      .map(
+        (s) => `
+        <linearGradient id="ridge-grad-${s.id}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${s.color}" stop-opacity="0.22" />
+          <stop offset="68%" stop-color="${s.color}" stop-opacity="0.08" />
+          <stop offset="100%" stop-color="${s.color}" stop-opacity="0.015" />
+        </linearGradient>
+        <linearGradient id="ridge-grad-hi-${s.id}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${s.color}" stop-opacity="0.33" />
+          <stop offset="68%" stop-color="${s.color}" stop-opacity="0.13" />
+          <stop offset="100%" stop-color="${s.color}" stop-opacity="0.025" />
+        </linearGradient>`
+      )
+      .join("");
+
+    let axisMarkup = `<line x1="${xStart}" y1="${axisY + 0.5}" x2="${xEnd}" y2="${axisY + 0.5}" stroke="#e2ddd4" stroke-width="1" />`;
     for (let yr = minY; yr <= maxY; yr++) {
-      const x = yearX(yr);
+      const x = yearCenterX(yr);
       const isMajor = yr === 2016 || yr === 2021 || yr === 2026;
-      grid += `
-        <line x1="${x.toFixed(1)}" y1="${topPad - 2}" x2="${x.toFixed(1)}" y2="${axisY - 4}" stroke="${isMajor ? "#e6e2da" : "#f1eee8"}" stroke-width="1" />
-        <text x="${x.toFixed(1)}" y="${axisY + 11}" text-anchor="middle" fill="${isMajor ? "#404854" : "#7c8594"}" font-size="9.5" font-weight="${isMajor ? 600 : 400}" font-family="var(--font-sans)">${yr}</text>
+      axisMarkup += `
+        <line x1="${x.toFixed(1)}" y1="${axisY + 0.5}" x2="${x.toFixed(1)}" y2="${(axisY + (isMajor ? 4.5 : 3)).toFixed(1)}" stroke="${isMajor ? "#c8c2b7" : "#dcd7ce"}" stroke-width="1" />
+        <text x="${x.toFixed(1)}" y="${yearTextY}" text-anchor="middle" fill="${isMajor ? "#3e4652" : "#7c8594"}" font-size="9.5" font-weight="${isMajor ? 600 : 400}" font-family="var(--font-sans)">${yr}</text>
       `;
     }
 
-    // Subtle career-era brackets underneath the year axis
     const eras = [
-      { name: "FAIR", start: 2016, end: 2017.6 },
-      { name: "MIT", start: 2017.7, end: 2023.65 },
-      { name: "Google DeepMind", start: 2023.75, end: 2026 }
+      { name: "FAIR", start: 2016.05, end: 2017.85 },
+      { name: "MIT", start: 2018.02, end: 2023.85 },
+      { name: "Google DeepMind", start: 2024.02, end: 2026.95 }
     ];
     const eraMarkup = eras
       .map((er) => {
-        const x0 = er.start === 2016 ? xStart - 8 : yearX(er.start);
-        const x1 = er.end === 2026 ? xEnd + 8 : yearX(er.end);
+        const x0 = timeX(er.start);
+        const x1 = timeX(er.end);
         const mid = (x0 + x1) / 2;
         return `
-          <line x1="${x0.toFixed(1)}" y1="${eraY}" x2="${x1.toFixed(1)}" y2="${eraY}" stroke="#d4cfc6" stroke-width="1" />
-          <line x1="${x0.toFixed(1)}" y1="${eraY - 3}" x2="${x0.toFixed(1)}" y2="${eraY + 2}" stroke="#d4cfc6" stroke-width="1" />
-          <line x1="${x1.toFixed(1)}" y1="${eraY - 3}" x2="${x1.toFixed(1)}" y2="${eraY + 2}" stroke="#d4cfc6" stroke-width="1" />
-          <text x="${mid.toFixed(1)}" y="${eraY + 11}" text-anchor="middle" fill="#687382" font-size="9" font-weight="500" letter-spacing="0.03em" font-family="var(--font-sans)">${er.name}</text>
+          <line x1="${x0.toFixed(1)}" y1="${eraY}" x2="${x1.toFixed(1)}" y2="${eraY}" stroke="#d5d0c7" stroke-width="1" />
+          <line x1="${x0.toFixed(1)}" y1="${eraY - 2.5}" x2="${x0.toFixed(1)}" y2="${eraY + 2}" stroke="#d5d0c7" stroke-width="1" />
+          <line x1="${x1.toFixed(1)}" y1="${eraY - 2.5}" x2="${x1.toFixed(1)}" y2="${eraY + 2}" stroke="#d5d0c7" stroke-width="1" />
+          <text x="${mid.toFixed(1)}" y="${eraY + 11.5}" text-anchor="middle" fill="#687382" font-size="9.2" font-weight="500" letter-spacing="0.03em" font-family="var(--font-sans)">${er.name}</text>
         `;
       })
       .join("");
 
-    const rowMarkup = rows
-      .map(({ topic, color }, ri) => {
-        const y = topPad + ri * rowH + rowH / 2;
-        const isActive = activeTopic === topic;
-        const dimmed = activeTopic !== "All" && !isActive;
+    const focusedTopic = hoveredTopic || (activeTopic !== "All" ? activeTopic : null);
+    wrap.classList.toggle("has-focus", Boolean(focusedTopic));
 
-        // Place each paper on its primary topic row (topics[0]) so the chart stays clean and uncluttered
-        const papers = window.PUBLICATIONS.filter((p) => {
-          if (p.topics[0] !== topic) return false;
-          if (awardsOnly && !p.award) return false;
-          return true;
-        });
-
-        // Group by year and compute exact x positions
-        const byYear = new Map();
-        papers.forEach((p) => {
-          if (!byYear.has(p.year)) byYear.set(p.year, []);
-          byYear.get(p.year).push(p);
-        });
-
-        // Build contiguous span capsules (split if gap > 2 years so we never draw empty 5-year wires)
-        const yrs = Array.from(byYear.keys()).sort((a, b) => a - b);
-        const spans = [];
-        yrs.forEach((yr) => {
-          if (!spans.length || yr - spans[spans.length - 1][1] > 2) {
-            spans.push([yr, yr]);
-          } else {
-            spans[spans.length - 1][1] = yr;
-          }
-        });
-
-        const capsuleMarkup = spans
-          .map(([y0, y1]) => {
-            const x0 = yearX(y0) - 11;
-            const x1 = yearX(y1) + 11;
-            return `<rect x="${x0.toFixed(1)}" y="${(y - 7).toFixed(1)}" width="${(x1 - x0).toFixed(1)}" height="14" rx="7" fill="${color}" fill-opacity="${isActive ? 0.16 : 0.085}" />`;
-          })
-          .join("");
-
-        let dots = "";
-        let callouts = "";
-        byYear.forEach((list, yr) => {
-          list.sort((a, b) => (a.arxiv || "").localeCompare(b.arxiv || ""));
-          const baseX = yearX(yr);
-          const step = list.length > 3 ? 8.5 : 9.5;
-          list.forEach((p, idx) => {
-            const dx = (idx - (list.length - 1) / 2) * step;
-            const cx = Math.max(xStart - 6, Math.min(xEnd + 6, baseX + dx));
-            const isAward = Boolean(p.award);
-            const r = isAward ? 4.4 : 3.6;
-            const venueLabel = p.preprint ? `arXiv ${p.year}` : p.venue;
-            const safeTitle = p.title.replace(/"/g, "&quot;");
-            const safeMeta = `${venueLabel}${p.award ? ` · ${p.award}` : ""}`.replace(/"/g, "&quot;");
-            const ring = isAward
-              ? `<circle cx="${cx.toFixed(1)}" cy="${y}" r="6.2" fill="none" stroke="${color}" stroke-width="1" stroke-opacity="0.45" pointer-events="none" />`
-              : "";
-            dots += `${ring}<circle class="tl-dot" cx="${cx.toFixed(1)}" cy="${y}" r="${r}" fill="${color}" stroke="#fffefd" stroke-width="1.3" data-id="${p.id}" data-r="${r}" data-title="${safeTitle}" data-meta="${safeMeta}" />`;
-
-            const co = CALLOUTS[p.id];
-            if (co && !co.rowOff) {
-              const tx = co.side < 0 ? yearX(yr) - (list.length * step) / 2 - 7 : yearX(yr) + (list.length * step) / 2 + 7;
-              const anchor = co.side < 0 ? "end" : "start";
-              callouts += `<text class="tl-callout" x="${tx.toFixed(1)}" y="${y + 3}" text-anchor="${anchor}" fill="#57606e" font-size="8.8" font-weight="500" font-family="var(--font-sans)">${co.text}</text>`;
-            }
-          });
-        });
-
+    const labelsMarkup = seriesData
+      .map((s, idx) => {
+        const baseY = topPad + idx * rowStep;
+        const isFocused = focusedTopic === s.topic;
+        const isSelected = activeTopic === s.topic;
         return `
-          <g class="tl-row" opacity="${dimmed ? 0.22 : 1}">
-            <text class="tl-label" x="${labelX}" y="${y + 3.5}" text-anchor="end" fill="${isActive ? color : "#2b313b"}" font-size="10.5" font-weight="${isActive ? 600 : 500}" font-family="var(--font-sans)" data-topic="${topic}">${label(topic)}</text>
-            ${capsuleMarkup}
-            ${callouts}
-            ${dots}
+          <g class="ridge-label-row ${isFocused ? "is-focused" : ""}" data-topic="${s.topic}" role="button" tabindex="0" aria-label="Filter by ${s.topic} (${s.count} papers)">
+            <rect x="0" y="${(baseY - 7.5).toFixed(1)}" width="124" height="14.5" fill="transparent" />
+            <text class="ridge-label" x="103" y="${(baseY + 2.8).toFixed(1)}" text-anchor="end" fill="${isFocused || isSelected ? s.color : "#343b46"}" font-size="10.2" font-weight="${isFocused || isSelected ? 600 : 500}" font-family="var(--font-sans)">${label(s.topic)}</text>
+            <line class="ridge-swatch" x1="110" y1="${(baseY - 0.5).toFixed(1)}" x2="119" y2="${(baseY - 0.5).toFixed(1)}" stroke="${s.color}" stroke-width="${isFocused ? 2.4 : 1.7}" stroke-linecap="round" opacity="${isFocused ? 1 : 0.8}" />
           </g>
         `;
       })
       .join("");
 
-    const defaultReadout = `
-      <span>Click a topic to filter &middot; hover or click any paper dot</span>
-      <span class="tl-legend">
-        <span class="tl-legend-item"><span class="tl-swatch" style="background:#24518c;"></span>Paper</span>
-        <span class="tl-legend-item"><span class="tl-swatch" style="background:#24518c; box-shadow: 0 0 0 1.5px #fffefd, 0 0 0 2.6px rgba(36,81,140,0.5);"></span>Oral / spotlight / award</span>
-      </span>
-    `;
+    const curvesMarkup = seriesData
+      .map((s, idx) => {
+        const baseY = topPad + idx * rowStep;
+        const isFocused = focusedTopic === s.topic;
+        const segs = buildWaveSegments(ts, s.vals, globalMax, timeX, baseY, maxPeakH);
+
+        const pathsMarkup = segs
+          .map((pts) => {
+            const strokeD = buildPolyline(pts);
+            const areaD = `${strokeD} Z`;
+            return `
+              <path class="ridge-veil" d="${areaD}" fill="#fffefd" fill-opacity="0.72" />
+              <path class="ridge-fill" d="${areaD}" fill="url(#${isFocused ? "ridge-grad-hi" : "ridge-grad"}-${s.id})" opacity="${isFocused ? 1 : 0.94}" />
+              <path class="ridge-stroke" d="${strokeD}" fill="none" stroke="${s.color}" stroke-width="${isFocused ? 2.15 : 1.5}" stroke-opacity="${isFocused ? 1 : 0.88}" stroke-linecap="round" stroke-linejoin="round" />
+            `;
+          })
+          .join("");
+
+        return `
+          <g class="ridge-series ${isFocused ? "is-focused" : ""}" data-topic="${s.topic}" role="button" tabindex="0" aria-label="Filter by ${s.topic} (${s.count} papers)">
+            <rect x="${xStart}" y="${(baseY - 8).toFixed(1)}" width="${xEnd - xStart}" height="14.5" fill="transparent" />
+            <line class="ridge-base" x1="${xStart}" y1="${baseY.toFixed(1)}" x2="${xEnd}" y2="${baseY.toFixed(1)}" stroke="${isFocused ? s.color : "#ebe7df"}" stroke-width="0.75" stroke-opacity="${isFocused ? 0.42 : 0.82}" />
+            ${pathsMarkup}
+          </g>
+        `;
+      })
+      .join("");
 
     wrap.innerHTML = `
-      <svg viewBox="0 0 824 ${svgH}" role="img" aria-label="Research arc timeline of publications from 2016 to 2026">
-        ${grid}
-        ${eraMarkup}
-        ${rowMarkup}
-      </svg>
-      <div class="tl-readout" id="tl-readout">${defaultReadout}</div>
+      <div class="ridge-layout">
+        <div class="ridge-labels-col">
+          <svg viewBox="0 0 124 ${svgH}" aria-hidden="true">
+            ${labelsMarkup}
+          </svg>
+        </div>
+        <div class="ridge-scroll">
+          <svg viewBox="0 0 ${plotW} ${svgH}" role="img" aria-label="Smooth overlapping density curves of publications by research area from 2016 to 2026">
+            <defs>${defs}</defs>
+            ${curvesMarkup}
+            ${axisMarkup}
+            ${eraMarkup}
+          </svg>
+        </div>
+      </div>
+      <div class="ridge-readout" id="ridge-readout"></div>
     `;
 
-    const readout = wrap.querySelector("#tl-readout");
-    wrap.querySelectorAll(".tl-label").forEach((lbl) => {
-      lbl.addEventListener("click", () => {
-        const t = lbl.dataset.topic;
+    const readoutEl = wrap.querySelector("#ridge-readout");
+    const seriesByTopic = new Map(seriesData.map((s) => [s.topic, s]));
+
+    function updateReadout(topic) {
+      if (!readoutEl) return;
+      if (!topic) {
+        const total = window.PUBLICATIONS.filter((p) => !awardsOnly || p.award).length;
+        readoutEl.innerHTML = `
+          <span class="ridge-readout-left">
+            <span class="ridge-readout-meta">Publication waves across 7 research themes (${total} ${awardsOnly ? "awarded " : ""}papers, 2016&ndash;2026)</span>
+          </span>
+          <span class="ridge-readout-hint">Hover a curve &middot; click to filter</span>
+        `;
+        return;
+      }
+      const info = seriesByTopic.get(topic);
+      if (!info) return;
+      const spanStr = info.minYr
+        ? info.minYr === info.maxYr
+          ? `${info.minYr}`
+          : `${info.minYr}&ndash;${info.maxYr}`
+        : "no matching papers";
+      const awardStr = info.awards
+        ? ` &middot; ${info.awards} ${info.awards === 1 ? "award / spotlight" : "awards &amp; spotlights"}`
+        : "";
+      const actionHint = activeTopic === topic ? "Click to show all" : "Click to filter";
+      readoutEl.innerHTML = `
+        <span class="ridge-readout-left">
+          <span class="ridge-readout-swatch" style="background:${info.color};"></span>
+          <span class="ridge-readout-topic">${info.topic}</span>
+          <span class="ridge-readout-meta">&middot; ${info.count} ${info.count === 1 ? "paper" : "papers"} (${spanStr})${awardStr}</span>
+        </span>
+        <span class="ridge-readout-hint">${actionHint}</span>
+      `;
+    }
+
+    function applyFocusVisuals(topic) {
+      const eff = topic || (activeTopic !== "All" ? activeTopic : null);
+      wrap.classList.toggle("has-focus", Boolean(eff));
+
+      wrap.querySelectorAll(".ridge-label-row").forEach((g) => {
+        const t = g.dataset.topic;
+        const info = seriesByTopic.get(t);
+        const isF = eff === t;
+        g.classList.toggle("is-focused", isF);
+        const lbl = g.querySelector(".ridge-label");
+        if (lbl && info) {
+          lbl.setAttribute("fill", isF || activeTopic === t ? info.color : "#343b46");
+          lbl.setAttribute("font-weight", isF || activeTopic === t ? "600" : "500");
+        }
+      });
+
+      wrap.querySelectorAll(".ridge-series").forEach((g) => {
+        const t = g.dataset.topic;
+        const info = seriesByTopic.get(t);
+        const isF = eff === t;
+        g.classList.toggle("is-focused", isF);
+        const base = g.querySelector(".ridge-base");
+        if (base && info) {
+          base.setAttribute("stroke", isF ? info.color : "#ebe7df");
+        }
+        g.querySelectorAll(".ridge-fill").forEach((fill) => {
+          if (info) fill.setAttribute("fill", `url(#${isF ? "ridge-grad-hi" : "ridge-grad"}-${info.id})`);
+        });
+      });
+
+      updateReadout(eff);
+    }
+
+    updateReadout(focusedTopic);
+
+    wrap.querySelectorAll(".ridge-series, .ridge-label-row").forEach((el) => {
+      const t = el.dataset.topic;
+      el.addEventListener("mouseenter", () => {
+        hoveredTopic = t;
+        applyFocusVisuals(t);
+      });
+      el.addEventListener("mouseleave", () => {
+        hoveredTopic = null;
+        applyFocusVisuals(null);
+      });
+      const toggleTopic = () => {
         activeTopic = activeTopic === t ? "All" : t;
         renderFilterPills();
         renderTimeline();
         renderPublications();
-      });
-    });
-
-    wrap.querySelectorAll(".tl-dot").forEach((dot) => {
-      dot.addEventListener("mouseenter", () => {
-        dot.setAttribute("r", "5.6");
-        if (readout) {
-          readout.innerHTML = `<span class="tl-readout-title">${dot.dataset.title}</span><span>${dot.dataset.meta}</span>`;
-        }
-      });
-      dot.addEventListener("mouseleave", () => {
-        dot.setAttribute("r", dot.dataset.r || "3.6");
-        if (readout) readout.innerHTML = defaultReadout;
-      });
-      dot.addEventListener("click", () => {
-        const pid = dot.dataset.id;
-        let target = document.getElementById(`paper-${pid}`);
-        if (!target) {
-          activeTopic = "All";
-          searchQuery = "";
-          const si = document.getElementById("pub-search");
-          if (si) si.value = "";
-          renderFilterPills();
-          renderTimeline();
-          renderPublications();
-          target = document.getElementById(`paper-${pid}`);
-        }
-        if (target) {
-          target.classList.add("open");
-          const sum = target.querySelector(".pub-summary");
-          if (sum) sum.setAttribute("aria-expanded", "true");
-          target.scrollIntoView({ behavior: "smooth", block: "center" });
+      };
+      el.addEventListener("click", toggleTopic);
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleTopic();
         }
       });
     });
