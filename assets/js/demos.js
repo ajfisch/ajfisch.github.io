@@ -847,14 +847,14 @@
       const effN = Math.round(n * Math.pow(seClassical / seHybrid, 2));
 
       if (promptEl) {
-        promptEl.innerHTML = `<span class="stage-label">Task:</span> Estimate accuracy on 2,000 prompts (${n} human labels + 2,000 autorater scores, +9% bias)`;
+        promptEl.innerHTML = `<span class="stage-label">Task:</span> Estimate accuracy on 2,000 prompts (${n} full evaluations + 2,000 proxy predictions, +9% bias)`;
       }
       mClassical.textContent = `±${(ciClassical * 100).toFixed(1)}%`;
       mHybrid.textContent = `±${(ciHybrid * 100).toFixed(1)}%`;
       mReduction.textContent =
         reduction > 0.5
-          ? `${reduction.toFixed(0)}% narrower (~${effN.toLocaleString()} effective human labels)`
-          : "0% (reduces to humans only when r = 0)";
+          ? `${reduction.toFixed(0)}% narrower (~${effN.toLocaleString()} effective evaluations)`
+          : "0% (reduces to full evals only when r = 0)";
 
       const vMin = 0.45, vMax = 0.95;
       const xMin = 168, xMax = 582;
@@ -897,7 +897,7 @@
         <text x="${trueX}" y="12" text-anchor="middle" fill="#3b4452" font-size="10.5" font-weight="600" font-family="var(--font-sans)">True accuracy (72%)</text>
 
         <path d="${autoBell}" fill="#a15c24" fill-opacity="0.14" stroke="#a15c24" stroke-opacity="0.55" stroke-width="1" />
-        <text x="10" y="50" fill="#854a1b" font-size="11.5" font-family="var(--font-sans)" font-weight="600">Autorater only</text>
+        <text x="10" y="50" fill="#854a1b" font-size="11.5" font-family="var(--font-sans)" font-weight="600">Proxy only</text>
         <text x="10" y="63" fill="#a15c24" font-size="9.5" font-family="var(--font-sans)">tight, but biased (+9%)</text>
         <line x1="${aLo}" y1="54" x2="${aHi}" y2="54" stroke="#a15c24" stroke-width="4" stroke-linecap="round" opacity="0.6" />
         <line x1="${aLo}" y1="47" x2="${aLo}" y2="61" stroke="#a15c24" stroke-width="2" />
@@ -905,7 +905,7 @@
         <circle cx="${aMid}" cy="54" r="4.5" fill="#854a1b" />
 
         <path d="${classicalBell}" fill="#64748b" fill-opacity="0.14" stroke="#64748b" stroke-opacity="0.45" stroke-width="1" />
-        <text x="10" y="104" fill="#3b4452" font-size="11.5" font-family="var(--font-sans)" font-weight="600">Humans only</text>
+        <text x="10" y="104" fill="#3b4452" font-size="11.5" font-family="var(--font-sans)" font-weight="600">Full evals only</text>
         <text x="10" y="117" fill="#687382" font-size="9.5" font-family="var(--font-sans)">unbiased, wide CI</text>
         <line x1="${cLo}" y1="108" x2="${cHi}" y2="108" stroke="#64748b" stroke-width="4" stroke-linecap="round" opacity="0.6" />
         <line x1="${cLo}" y1="101" x2="${cLo}" y2="115" stroke="#475569" stroke-width="2" />
@@ -913,7 +913,7 @@
         <circle cx="${cMid}" cy="108" r="4.5" fill="#3b4452" />
 
         <path d="${hybridBell}" fill="#2c5282" fill-opacity="0.16" stroke="#2c5282" stroke-opacity="0.6" stroke-width="1.1" />
-        <text x="10" y="158" fill="#1b2a3d" font-size="11.5" font-family="var(--font-sans)" font-weight="600">Humans + autorater</text>
+        <text x="10" y="158" fill="#1b2a3d" font-size="11.5" font-family="var(--font-sans)" font-weight="600">Full evals + proxy</text>
         <text x="10" y="171" fill="#2c5282" font-size="9.5" font-family="var(--font-sans)">PPI: unbiased &amp; tighter</text>
         <line x1="${hLo}" y1="162" x2="${hHi}" y2="162" stroke="#2c5282" stroke-width="4.5" stroke-linecap="round" opacity="0.55" />
         <line x1="${hLo}" y1="154" x2="${hLo}" y2="170" stroke="#2c5282" stroke-width="2.2" />

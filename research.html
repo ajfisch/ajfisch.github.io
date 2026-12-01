@@ -129,26 +129,26 @@
       <article class="chalk-shell" id="demo-ppi">
         <h2 class="demo-card-title">Prediction-Powered Evaluation</h2>
         <p class="demo-desc">
-          Evaluating a model with human raters is reliable but expensive, leaving wide confidence intervals when you can only afford <span class="math">n</span> labels. An LLM autorater can score thousands of prompts cheaply, giving a tight interval—but one that may be systematically biased. Prediction-powered inference combines both: it uses the <span class="math">n</span> paired human labels to estimate and remove the autorater's bias, keeping the confidence interval valid without assuming the autorater is accurate, while shrinking its width whenever the autorater correlates (<span class="math">r</span>) with human judgments.
+          Running full model evaluations is often expensive—whether from human grading, long reasoning rollouts, or agentic tool calls—leaving wide confidence intervals when you can only afford <span class="math">n</span> full evaluations. Cheap proxy predictions (such as an autorater, a faster model, or scores imputed from past runs of other models via matrix completion, as in CollabEval) can cover thousands of prompts at low cost, giving a tight interval that may be systematically biased. Prediction-powered inference combines both: it uses the <span class="math">n</span> paired full evaluations to estimate and remove the proxy's bias, keeping the confidence interval valid without assuming the proxy is accurate, while shrinking its width whenever the proxy correlates (<span class="math">r</span>) with the true scores.
         </p>
         <div class="demo-controls">
           <div class="demo-control-group">
-            <label for="ppi-n">Human labels (<span class="math">n</span>):</label>
+            <label for="ppi-n">Full evaluations (<span class="math">n</span>):</label>
             <input id="ppi-n" type="range" min="30" max="400" step="10" value="100" />
             <span id="ppi-n-val" class="demo-val">100</span>
           </div>
           <div class="demo-control-group">
-            <label for="ppi-r">Autorater correlation (<span class="math">r</span>):</label>
+            <label for="ppi-r">Proxy correlation (<span class="math">r</span>):</label>
             <input id="ppi-r" type="range" min="0.00" max="0.95" step="0.05" value="0.80" />
             <span id="ppi-r-val" class="demo-val">0.80</span>
           </div>
         </div>
         <div class="market-stage">
-          <div class="stage-prompt" id="ppi-stage-prompt"><span class="stage-label">Task:</span> Estimate accuracy on 2,000 prompts (100 human labels + 2,000 autorater scores, +9% bias)</div>
-          <svg id="ppi-svg" viewBox="0 0 600 198" role="img" aria-label="Comparison of 95% confidence intervals for autorater-only (biased), humans-only (wide), and prediction-powered evaluation (unbiased and narrow)"></svg>
+          <div class="stage-prompt" id="ppi-stage-prompt"><span class="stage-label">Task:</span> Estimate accuracy on 2,000 prompts (100 full evaluations + 2,000 proxy predictions, +9% bias)</div>
+          <svg id="ppi-svg" viewBox="0 0 600 198" role="img" aria-label="Comparison of 95% confidence intervals for proxy-only (biased), full-evaluations-only (wide), and prediction-powered evaluation (unbiased and narrow)"></svg>
         </div>
         <div class="demo-metrics">
-          <span class="demo-metric">Humans only (95% CI): <strong id="ppi-ci-classical">±8.8%</strong></span>
+          <span class="demo-metric">Full evals only (95% CI): <strong id="ppi-ci-classical">±8.8%</strong></span>
           <span class="demo-metric">PPI (95% CI): <strong id="ppi-ci-hybrid">±5.5%</strong></span>
           <span class="demo-metric">Gain: <strong id="ppi-reduction">38% narrower</strong></span>
         </div>
@@ -195,7 +195,7 @@
     </div>
   </footer>
 
-  <script src="assets/js/demos.js?v=56"></script>
+  <script src="assets/js/demos.js?v=57"></script>
   <script src="assets/js/main.js?v=52"></script>
 </body>
 </html>
