@@ -116,7 +116,8 @@ ${venueLine}
     const rowH = 24;
     const topPad = 10;
     const axisY = topPad + rows.length * rowH + 8;
-    const svgH = axisY + 18;
+    const eraY = axisY + 23;
+    const svgH = eraY + 14;
     const yearX = (yr) => xStart + ((yr - minY) / (maxY - minY)) * (xEnd - xStart);
 
     // Subtle vertical year hairlines & bottom axis
@@ -129,6 +130,26 @@ ${venueLine}
         <text x="${x.toFixed(1)}" y="${axisY + 11}" text-anchor="middle" fill="${isMajor ? "#404854" : "#7c8594"}" font-size="9.5" font-weight="${isMajor ? 600 : 400}" font-family="var(--font-sans)">${yr}</text>
       `;
     }
+
+    // Subtle career-era brackets underneath the year axis
+    const eras = [
+      { name: "FAIR", start: 2016, end: 2017.6 },
+      { name: "MIT", start: 2017.7, end: 2023.65 },
+      { name: "Google DeepMind", start: 2023.75, end: 2026 }
+    ];
+    const eraMarkup = eras
+      .map((er) => {
+        const x0 = er.start === 2016 ? xStart - 8 : yearX(er.start);
+        const x1 = er.end === 2026 ? xEnd + 8 : yearX(er.end);
+        const mid = (x0 + x1) / 2;
+        return `
+          <line x1="${x0.toFixed(1)}" y1="${eraY}" x2="${x1.toFixed(1)}" y2="${eraY}" stroke="#d4cfc6" stroke-width="1" />
+          <line x1="${x0.toFixed(1)}" y1="${eraY - 3}" x2="${x0.toFixed(1)}" y2="${eraY + 2}" stroke="#d4cfc6" stroke-width="1" />
+          <line x1="${x1.toFixed(1)}" y1="${eraY - 3}" x2="${x1.toFixed(1)}" y2="${eraY + 2}" stroke="#d4cfc6" stroke-width="1" />
+          <text x="${mid.toFixed(1)}" y="${eraY + 11}" text-anchor="middle" fill="#687382" font-size="9" font-weight="500" letter-spacing="0.03em" font-family="var(--font-sans)">${er.name}</text>
+        `;
+      })
+      .join("");
 
     const rowMarkup = rows
       .map(({ topic, color }, ri) => {
@@ -219,6 +240,7 @@ ${venueLine}
     wrap.innerHTML = `
       <svg viewBox="0 0 824 ${svgH}" role="img" aria-label="Research arc timeline of publications from 2016 to 2026">
         ${grid}
+        ${eraMarkup}
         ${rowMarkup}
       </svg>
       <div class="tl-readout" id="tl-readout">${defaultReadout}</div>
