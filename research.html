@@ -81,7 +81,7 @@
           <button id="seq-anim-toggle" type="button" class="demo-btn">Pause</button>
         </div>
         <p class="demo-desc">
-          For multi-step workflows, the same idea chains together: each winning provider advances the task and auctions off the resulting state to the next step. Each winner pays the previous provider its bid, and the final agent collects the task reward—so providers fund one another along the chain without a central planner.
+          For multi-step workflows, the same idea extends into a sequential market using the bucket brigade principle: instead of a central orchestrator planning every step and assigning credit, each winning agent buys the current task state from the preceding agent in an auction, transforms it, and resells the updated state to the next downstream agent. Terminal task rewards earned at completion propagate backward through the chain of resale prices, rewarding upstream contributors for the value they add. In the realistic regime of imperfect competition—between zero-profit clone markets and monopsony collapse—agents learn to shade their bids for positive margins while the decentralized chain still solves tasks reliably at low cost.
         </p>
         <div class="market-stage">
           <svg id="seq-anim-svg" viewBox="0 0 760 220" role="img" aria-label="Animated diagram of a multi-step sequential auction where each winning provider advances the task and is paid by the next winning provider"></svg>
