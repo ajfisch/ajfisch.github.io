@@ -80,6 +80,157 @@ ${venueLine}
 }`;
   }
 
+  function renderTimeline() {
+    const wrap = document.getElementById("pub-timeline");
+    if (!wrap || !window.PUBLICATIONS) return;
+
+    const rows = [
+      "Multi-Agent & Routing",
+      "Reasoning & Collaboration",
+      "Efficient Evaluation",
+      "Alignment",
+      "Efficient Inference",
+      "Uncertainty & Conformal",
+      "QA & NLP"
+    ];
+
+    const minY = 2016;
+    const maxY = 2026;
+    const labelX = 128;
+    const xStart = 148;
+    const xEnd = 796;
+    const rowH = 19;
+    const topPad = 12;
+    const axisY = topPad + rows.length * rowH + 6;
+    const svgH = axisY + 18;
+    const yearX = (yr) => xStart + ((yr - minY) / (maxY - minY)) * (xEnd - xStart);
+
+    // Year gridlines & ticks
+    let grid = "";
+    for (let yr = minY; yr <= maxY; yr++) {
+      const x = yearX(yr);
+      grid += `
+        <line x1="${x.toFixed(1)}" y1="${topPad - 4}" x2="${x.toFixed(1)}" y2="${axisY - 4}" stroke="#eceae4" stroke-width="1" />
+        <text x="${x.toFixed(1)}" y="${axisY + 11}" text-anchor="middle" fill="#6b7280" font-size="9.5" font-weight="500" font-family="var(--font-sans)">${yr}</text>
+      `;
+    }
+
+    const rowMarkup = rows
+      .map((topic, ri) => {
+        const y = topPad + ri * rowH + rowH / 2;
+        const isActive = activeTopic === topic;
+        const dimmed = activeTopic !== "All" && !isActive;
+
+        // Papers matching this topic (respecting awardsOnly filter)
+        const papers = window.PUBLICATIONS.filter((p) => {
+          if (!p.topics.includes(topic)) return false;
+          if (awardsOnly && !p.award) return false;
+          return true;
+        });
+
+        // Group by year for clean horizontal jitter without overlap
+        const byYear = new Map();
+        papers.forEach((p) => {
+          if (!byYear.has(p.year)) byYear.set(p.year, []);
+          byYear.get(p.year).push(p);
+        });
+
+        const yrs = Array.from(byYear.keys()).sort((a, b) => a - b);
+        const spanLine =
+          yrs.length >= 2
+            ? `<line x1="${yearX(yrs[0]).toFixed(1)}" y1="${y}" x2="${yearX(yrs[yrs.length - 1]).toFixed(1)}" y2="${y}" stroke="${isActive ? "#2c5282" : "#dfdCD5"}" stroke-width="${isActive ? 1.4 : 1.1}" opacity="${isActive ? 0.45 : 0.9}" />`
+            : "";
+
+        let dots = "";
+        byYear.forEach((list, yr) => {
+          list.sort((a, b) => (a.arxiv || "").localeCompare(b.arxiv || ""));
+          const baseX = yearX(yr);
+          const step = list.length > 3 ? 8.5 : 10;
+          list.forEach((p, idx) => {
+            const dx = (idx - (list.length - 1) / 2) * step;
+            const cx = Math.max(xStart - 6, Math.min(xEnd + 6, baseX + dx));
+            const isAward = Boolean(p.award);
+            const fill = isAward ? "#9a541e" : "#2c5282";
+            const r = isAward ? 4.3 : 3.8;
+            const venueLabel = p.preprint ? `arXiv ${p.year}` : p.venue;
+            const safeTitle = p.title.replace(/"/g, "&quot;");
+            const safeMeta = `${venueLabel}${p.award ? ` · ${p.award}` : ""}`.replace(/"/g, "&quot;");
+            dots += `<circle class="tl-dot" cx="${cx.toFixed(1)}" cy="${y}" r="${r}" fill="${fill}" stroke="#ffffff" stroke-width="1.2" data-id="${p.id}" data-title="${safeTitle}" data-meta="${safeMeta}" />`;
+          });
+        });
+
+        return `
+          <g class="tl-row" opacity="${dimmed ? 0.24 : 1}">
+            <text class="tl-label" x="${labelX}" y="${y + 3.5}" text-anchor="end" fill="${isActive ? "#1b3a63" : "#404854"}" font-size="10.5" font-weight="${isActive ? 600 : 500}" font-family="var(--font-sans)" data-topic="${topic}">${label(topic)}</text>
+            ${spanLine}
+            ${dots}
+          </g>
+        `;
+      })
+      .join("");
+
+    const defaultReadout = `
+      <span>Hover a dot to preview &middot; click a dot to open paper &middot; click a topic to filter</span>
+      <span class="tl-legend">
+        <span class="tl-legend-item"><span class="tl-swatch" style="background:#2c5282;"></span>Paper</span>
+        <span class="tl-legend-item"><span class="tl-swatch" style="background:#9a541e;"></span>Oral / spotlight / award</span>
+      </span>
+    `;
+
+    wrap.innerHTML = `
+      <svg viewBox="0 0 824 ${svgH}" role="img" aria-label="Interactive timeline of publications across research topics from 2016 to 2026">
+        ${grid}
+        ${rowMarkup}
+      </svg>
+      <div class="tl-readout" id="tl-readout">${defaultReadout}</div>
+    `;
+
+    const readout = wrap.querySelector("#tl-readout");
+    wrap.querySelectorAll(".tl-label").forEach((lbl) => {
+      lbl.addEventListener("click", () => {
+        const t = lbl.dataset.topic;
+        activeTopic = activeTopic === t ? "All" : t;
+        renderFilterPills();
+        renderTimeline();
+        renderPublications();
+      });
+    });
+
+    wrap.querySelectorAll(".tl-dot").forEach((dot) => {
+      dot.addEventListener("mouseenter", () => {
+        dot.setAttribute("r", "5.5");
+        if (readout) {
+          readout.innerHTML = `<span class="tl-readout-title">${dot.dataset.title}</span><span>${dot.dataset.meta}</span>`;
+        }
+      });
+      dot.addEventListener("mouseleave", () => {
+        const isAward = dot.getAttribute("fill") === "#9a541e";
+        dot.setAttribute("r", isAward ? "4.3" : "3.8");
+        if (readout) readout.innerHTML = defaultReadout;
+      });
+      dot.addEventListener("click", () => {
+        const pid = dot.dataset.id;
+        let target = document.getElementById(`paper-${pid}`);
+        if (!target) {
+          activeTopic = "All";
+          searchQuery = "";
+          const si = document.getElementById("pub-search");
+          if (si) si.value = "";
+          renderFilterPills();
+          renderTimeline();
+          renderPublications();
+          target = document.getElementById(`paper-${pid}`);
+        }
+        if (target) {
+          target.classList.add("open");
+          const sum = target.querySelector(".pub-summary");
+          if (sum) sum.setAttribute("aria-expanded", "true");
+          target.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
+    });
+  }
+
   function renderFilterPills() {
     const wrap = document.getElementById("filter-pills");
     if (!wrap) return;
@@ -94,6 +245,7 @@ ${venueLine}
       btn.addEventListener("click", () => {
         activeTopic = btn.dataset.topic;
         renderFilterPills();
+        renderTimeline();
         renderPublications();
       });
     });
@@ -192,6 +344,7 @@ ${venueLine}
           e.stopPropagation();
           activeTopic = tag.dataset.topic;
           renderFilterPills();
+          renderTimeline();
           renderPublications();
         });
       });
@@ -256,6 +409,7 @@ ${venueLine}
       awardBtn.addEventListener("click", () => {
         awardsOnly = !awardsOnly;
         awardBtn.classList.toggle("active", awardsOnly);
+        renderTimeline();
         renderPublications();
       });
     }
@@ -280,6 +434,7 @@ ${venueLine}
     }
 
     renderFilterPills();
+    renderTimeline();
     initControls();
     renderPublications();
 
