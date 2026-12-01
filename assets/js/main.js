@@ -105,8 +105,7 @@ ${venueLine}
       "bae2025mor":           { text: "MoR",           side: 1 },
       "angelopoulos2024crc":  { text: "CRC",           side: 1 },
       "gao2021lm-bff":        { text: "LM-BFF",        side: 1 },
-      "chen2017drqa":         { text: "DrQA",          side: 1 },
-      "miller2016kvmemnn":    { text: "KV-MemNN",      side: 1 }
+      "chen2017drqa":         { text: "DrQA",          side: 1 }
     };
 
     const minY = 2016;
