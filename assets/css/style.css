@@ -855,6 +855,85 @@ h1, h2, h3, .hero-role, .page-subtitle {
   background: #2c5282;
 }
 
+/* Reward Hacking Demo method toggles */
+.rh-controls {
+  gap: 10px 12px;
+}
+
+.rh-controls .demo-control-group {
+  gap: 7px;
+}
+
+.rh-controls input[type="range"] {
+  width: 86px;
+}
+
+.rh-controls .demo-val {
+  min-width: 28px;
+}
+
+.rh-toggles {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.rh-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+  padding: 4px 10px;
+  border-radius: 7px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  opacity: 0.62;
+}
+
+.rh-toggle:hover {
+  border-color: var(--accent);
+  color: var(--text);
+  opacity: 0.9;
+}
+
+.rh-toggle.is-active {
+  color: var(--text);
+  border-color: rgba(44, 82, 130, 0.38);
+  background: #ffffff;
+  opacity: 1;
+}
+
+.rh-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.rh-dot-single {
+  background: #a15c24;
+}
+
+.rh-dot-ensemble {
+  background: #2c5282;
+}
+
+.rh-dot-pessimistic {
+  background: #2f6f5e;
+}
+
+#rh-svg {
+  cursor: ew-resize;
+  user-select: none;
+  touch-action: pan-y;
+}
+
 .service-list {
   list-style: none;
   padding: 0;
@@ -1578,7 +1657,7 @@ h1, h2, h3, .hero-role, .page-subtitle {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 6px 10px;
+  gap: 6px 8px;
   margin-top: 18px;
   padding: 10px 0;
   border-top: 1px solid var(--border);

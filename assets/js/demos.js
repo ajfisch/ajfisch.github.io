@@ -23,6 +23,7 @@
     initMarketAnimation();
     initSequentialAuctionAnimation();
     initCalmAnimation();
+    initRewardHackingDemo();
     initPPIDemo();
     initConformalDemo();
   }
@@ -808,7 +809,271 @@
   }
 
   /* ============================================================
-     Demo 4: Prediction-Powered Evaluation (Proxy vs Full vs PPI)
+     Demo 4: Mitigating Reward Hacking (Single RM vs Ensemble vs Pessimism)
+     ============================================================ */
+  function initRewardHackingDemo() {
+    const svg = document.getElementById("rh-svg");
+    const klSlider = document.getElementById("rh-kl");
+    const klVal = document.getElementById("rh-kl-val");
+    const herdSlider = document.getElementById("rh-herding");
+    const herdVal = document.getElementById("rh-herding-val");
+    const captionEl = document.getElementById("rh-caption");
+    const mSingle = document.getElementById("rh-metric-single");
+    const mEnsemble = document.getElementById("rh-metric-ensemble");
+    const mPess = document.getElementById("rh-metric-pessimistic");
+    const toggleBtns = Array.from(document.querySelectorAll("#demo-reward-hacking .rh-toggle"));
+    if (!svg || !klSlider || !herdSlider) return;
+
+    const active = { single: true, ensemble: true, pessimistic: true };
+
+    const klMax = 12.0;
+    const yMin = -0.6;
+    const yMax = 2.8;
+    const padL = 62;
+    const padR = 736;
+    const padT = 44;
+    const padB = 236;
+    const F = 'font-family="var(--font-sans)"';
+
+    const toX = (d) => padL + (d / klMax) * (padR - padL);
+    const toY = (v) => padB - ((v - yMin) / (yMax - yMin)) * (padB - padT);
+
+    // Goodhart-style curves parameterized by sqrt(D_KL), matching Gao et al. (2023)
+    // and Eisenstein et al. (2024), Fisch et al. (2025), Gupta et al. (2025).
+    function proxySingle(d) {
+      const x = Math.sqrt(Math.max(0, d));
+      return 0.78 * x;
+    }
+
+    function goldSingle(d) {
+      const x = Math.sqrt(Math.max(0, d));
+      return 1.18 * x - 0.38 * x * x;
+    }
+
+    function goldEnsemble(d, herding) {
+      const x = Math.sqrt(Math.max(0, d));
+      const beta = 0.20 + 0.16 * herding;
+      return 1.18 * x - beta * x * x;
+    }
+
+    function ensembleSpread(d, herding) {
+      const x = Math.sqrt(Math.max(0, d));
+      return (1 - herding) * 0.11 * x;
+    }
+
+    function goldPessimistic(d, herding) {
+      const x = Math.sqrt(Math.max(0, d));
+      const cap = 1.86 - 0.30 * herding;
+      return cap * (1 - Math.exp(-0.68 * x));
+    }
+
+    function fmtSigned(v) {
+      return `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(2)}`;
+    }
+
+    function buildCurvePath(fn) {
+      const steps = 96;
+      const pts = [];
+      for (let i = 0; i <= steps; i++) {
+        const d = (i / steps) * klMax;
+        const y = Math.max(yMin, Math.min(yMax, fn(d)));
+        pts.push(`${i === 0 ? "M" : "L"} ${toX(d).toFixed(1)} ${toY(y).toFixed(1)}`);
+      }
+      return pts.join(" ");
+    }
+
+    function buildBandPath(herding) {
+      const steps = 64;
+      const upper = [];
+      const lower = [];
+      for (let i = 0; i <= steps; i++) {
+        const d = (i / steps) * klMax;
+        const mid = goldEnsemble(d, herding);
+        const sp = ensembleSpread(d, herding);
+        const hi = Math.max(yMin, Math.min(yMax, mid + sp));
+        const lo = Math.max(yMin, Math.min(yMax, mid - sp));
+        upper.push(`${i === 0 ? "M" : "L"} ${toX(d).toFixed(1)} ${toY(hi).toFixed(1)}`);
+        lower.unshift(`L ${toX(d).toFixed(1)} ${toY(lo).toFixed(1)}`);
+      }
+      return `${upper.join(" ")} ${lower.join(" ")} Z`;
+    }
+
+    function render() {
+      const kl = parseFloat(klSlider.value);
+      const herding = parseFloat(herdSlider.value);
+      if (klVal) klVal.textContent = kl.toFixed(1);
+      if (herdVal) herdVal.textContent = herding.toFixed(2);
+
+      const pSingle = proxySingle(kl);
+      const gSingle = goldSingle(kl);
+      const gEns = goldEnsemble(kl, herding);
+      const gPess = goldPessimistic(kl, herding);
+
+      if (mSingle) mSingle.textContent = `${fmtSigned(gSingle)} / ${fmtSigned(pSingle)}`;
+      if (mEnsemble) mEnsemble.textContent = fmtSigned(gEns);
+      if (mPess) mPess.textContent = fmtSigned(gPess);
+
+      if (captionEl) {
+        if (kl < 1.5) {
+          captionEl.textContent = `At low KL (${kl.toFixed(1)} nats), the policy stays near the reference distribution where all reward models agree.`;
+        } else if (herding >= 0.70 && kl >= 4.5) {
+          captionEl.textContent = `At KL = ${kl.toFixed(1)} with high shared bias (${herding.toFixed(2)}), ensemble members herd on the same errors and degrade alongside the single RM, while pessimism holds steady.`;
+        } else if (herding <= 0.25 && kl >= 4.5) {
+          captionEl.textContent = `At KL = ${kl.toFixed(1)} with diverse RMs (shared bias ${herding.toFixed(2)}), the single RM overoptimizes (proxy ${fmtSigned(pSingle)} vs. gold ${fmtSigned(gSingle)}) while both the ensemble and pessimism stay strong.`;
+        } else if (kl >= 4.5) {
+          captionEl.textContent = `At KL = ${kl.toFixed(1)}, the single RM's proxy climbs to ${fmtSigned(pSingle)} while its gold reward drops to ${fmtSigned(gSingle)}, and raising shared bias makes the ensemble herd too.`;
+        } else {
+          captionEl.textContent = `At KL = ${kl.toFixed(1)}, optimization is near the single RM's peak gold reward before proxy exploitation takes over.`;
+        }
+      }
+
+      // Gridlines & axes
+      const yTicks = [-0.5, 0.0, 0.5, 1.0, 1.5, 2.0, 2.5];
+      const xTicks = [0, 2, 4, 6, 8, 10, 12];
+
+      const gridY = yTicks
+        .map((v) => {
+          const y = toY(v);
+          const isZero = Math.abs(v) < 1e-6;
+          return `
+            <line x1="${padL}" y1="${y.toFixed(1)}" x2="${padR}" y2="${y.toFixed(1)}" stroke="${isZero ? "#cbd5e1" : "#edf0f5"}" stroke-width="${isZero ? 1.2 : 1}" />
+            <text x="${padL - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#687382" font-size="10" font-weight="500" ${F}>${v === 0 ? "0.0" : v.toFixed(1)}</text>
+          `;
+        })
+        .join("");
+
+      const gridX = xTicks
+        .map((d) => {
+          const x = toX(d);
+          return `
+            <line x1="${x.toFixed(1)}" y1="${padB}" x2="${x.toFixed(1)}" y2="${padB + 5}" stroke="#94a3b8" stroke-width="1.1" />
+            <text x="${x.toFixed(1)}" y="${padB + 18}" text-anchor="middle" fill="#5c6675" font-size="10" font-weight="500" ${F}>${d}</text>
+          `;
+        })
+        .join("");
+
+      // Curves
+      let curvesMarkup = "";
+
+      if (active.single) {
+        curvesMarkup += `<path d="${buildCurvePath(proxySingle)}" fill="none" stroke="#a15c24" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.52" />`;
+        curvesMarkup += `<path d="${buildCurvePath(goldSingle)}" fill="none" stroke="#a15c24" stroke-width="2.3" stroke-linecap="round" />`;
+      }
+
+      if (active.ensemble) {
+        if (herding < 0.92) {
+          curvesMarkup += `<path d="${buildBandPath(herding)}" fill="#2c5282" fill-opacity="0.08" stroke="none" />`;
+        }
+        curvesMarkup += `<path d="${buildCurvePath((d) => goldEnsemble(d, herding))}" fill="none" stroke="#2c5282" stroke-width="2.3" stroke-linecap="round" />`;
+      }
+
+      if (active.pessimistic) {
+        curvesMarkup += `<path d="${buildCurvePath((d) => goldPessimistic(d, herding))}" fill="none" stroke="#2f6f5e" stroke-width="2.5" stroke-linecap="round" />`;
+      }
+
+      // Interactive KL cursor
+      const cx = toX(kl);
+      let cursorMarkup = `<line x1="${cx.toFixed(1)}" y1="${padT}" x2="${cx.toFixed(1)}" y2="${padB}" stroke="#475569" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.7" />`;
+
+      // Goodhart gap highlight bar between Single RM proxy and gold
+      if (active.single && kl >= 0.8) {
+        const yP = toY(Math.min(yMax, pSingle));
+        const yG = toY(Math.max(yMin, gSingle));
+        if (yG - yP > 10) {
+          cursorMarkup += `<line x1="${cx.toFixed(1)}" y1="${yP.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yG.toFixed(1)}" stroke="#a15c24" stroke-width="4" opacity="0.22" stroke-linecap="round" />`;
+        }
+      }
+
+      // Active dots
+      if (active.single) {
+        cursorMarkup += `<circle cx="${cx.toFixed(1)}" cy="${toY(Math.min(yMax, pSingle)).toFixed(1)}" r="4" fill="#ffffff" stroke="#a15c24" stroke-width="1.8" />`;
+        cursorMarkup += `<circle cx="${cx.toFixed(1)}" cy="${toY(Math.max(yMin, gSingle)).toFixed(1)}" r="4.8" fill="#a15c24" stroke="#ffffff" stroke-width="1.5" />`;
+      }
+      if (active.ensemble) {
+        cursorMarkup += `<circle cx="${cx.toFixed(1)}" cy="${toY(Math.max(yMin, gEns)).toFixed(1)}" r="4.8" fill="#2c5282" stroke="#ffffff" stroke-width="1.5" />`;
+      }
+      if (active.pessimistic) {
+        cursorMarkup += `<circle cx="${cx.toFixed(1)}" cy="${toY(Math.max(yMin, gPess)).toFixed(1)}" r="5" fill="#2f6f5e" stroke="#ffffff" stroke-width="1.5" />`;
+      }
+
+      // Compact KL pill at top of cursor (clear of top legend)
+      const pillX = Math.max(padL + 36, Math.min(padR - 36, cx));
+      cursorMarkup += `
+        <rect x="${(pillX - 34).toFixed(1)}" y="${padT - 15}" width="68" height="18" rx="4" fill="#1b2a3d" />
+        <text x="${pillX.toFixed(1)}" y="${padT - 2.5}" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="600" ${F}>KL = ${kl.toFixed(1)}</text>
+      `;
+
+      // Top editorial legend
+      const legendMarkup = `
+        <line x1="68" y1="12" x2="86" y2="12" stroke="#a15c24" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.7" />
+        <text x="92" y="15.5" fill="#5c6675" font-size="10" font-weight="500" ${F}>Proxy score (Single RM)</text>
+
+        <line x1="234" y1="12" x2="252" y2="12" stroke="#a15c24" stroke-width="2.3" stroke-linecap="round" />
+        <text x="258" y="15.5" fill="#5c6675" font-size="10" font-weight="500" ${F}>Single RM (gold)</text>
+
+        <line x1="366" y1="12" x2="384" y2="12" stroke="#2c5282" stroke-width="2.3" stroke-linecap="round" />
+        <text x="390" y="15.5" fill="#5c6675" font-size="10" font-weight="500" ${F}>RM Ensemble (gold)</text>
+
+        <line x1="518" y1="12" x2="536" y2="12" stroke="#2f6f5e" stroke-width="2.5" stroke-linecap="round" />
+        <text x="542" y="15.5" fill="#5c6675" font-size="10" font-weight="500" ${F}>Pessimistic RMD / P3O (gold)</text>
+      `;
+
+      const axesMarkup = `
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padB}" stroke="#cfd6e0" stroke-width="1.2" />
+        <line x1="${padL}" y1="${padB}" x2="${padR}" y2="${padB}" stroke="#cfd6e0" stroke-width="1.2" />
+        <text x="${((padL + padR) / 2).toFixed(1)}" y="274" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="500" ${F}>Policy divergence from reference, <tspan font-style="italic">D</tspan><tspan font-size="8" dy="2">KL</tspan><tspan dy="-2">(<tspan font-style="italic">π</tspan> ∥ <tspan font-style="italic">π</tspan><tspan font-size="8" dy="2">ref</tspan><tspan dy="-2">) (nats)</tspan></tspan></text>
+        <text x="16" y="${((padT + padB) / 2).toFixed(1)}" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="500" transform="rotate(-90 16 ${((padT + padB) / 2).toFixed(1)})" ${F}>Reward</text>
+      `;
+
+      svg.innerHTML = legendMarkup + gridY + gridX + axesMarkup + curvesMarkup + cursorMarkup;
+    }
+
+    function scrubFromPointer(evt) {
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width) return;
+      const svgX = ((evt.clientX - rect.left) / rect.width) * 760;
+      const frac = Math.max(0, Math.min(1, (svgX - padL) / (padR - padL)));
+      const nextKl = Math.round(frac * klMax * 10) / 10;
+      klSlider.value = nextKl.toFixed(1);
+      render();
+    }
+
+    let dragging = false;
+    svg.addEventListener("pointerdown", (evt) => {
+      dragging = true;
+      svg.setPointerCapture(evt.pointerId);
+      scrubFromPointer(evt);
+    });
+    svg.addEventListener("pointermove", (evt) => {
+      if (dragging) scrubFromPointer(evt);
+    });
+    svg.addEventListener("pointerup", () => {
+      dragging = false;
+    });
+    svg.addEventListener("pointercancel", () => {
+      dragging = false;
+    });
+
+    toggleBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.method;
+        if (!key) return;
+        const activeCount = Object.values(active).filter(Boolean).length;
+        if (active[key] && activeCount <= 1) return; // keep at least one curve visible
+        active[key] = !active[key];
+        btn.classList.toggle("is-active", active[key]);
+        btn.setAttribute("aria-pressed", active[key] ? "true" : "false");
+        render();
+      });
+    });
+
+    klSlider.addEventListener("input", render);
+    herdSlider.addEventListener("input", render);
+    render();
+  }
+
+  /* ============================================================
+     Demo 5: Prediction-Powered Evaluation (Proxy vs Full vs PPI)
      ============================================================ */
   function initPPIDemo() {
     const svg = document.getElementById("ppi-svg");
