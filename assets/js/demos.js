@@ -942,6 +942,7 @@
      ============================================================ */
   function initConformalDemo() {
     const listEl = document.getElementById("conformal-claims");
+    const outputEl = document.getElementById("conformal-output");
     const alphaSlider = document.getElementById("conformal-alpha");
     const alphaVal = document.getElementById("conformal-alpha-val");
     const lambdaEl = document.getElementById("conformal-lambda");
@@ -966,12 +967,18 @@
 
       let keptCount = 0;
       let hallucKept = 0;
+      const keptSpans = [];
       const html = claims
         .map((c) => {
           const kept = c.score >= lambda;
           if (kept) {
             keptCount += 1;
             if (!c.factual) hallucKept += 1;
+            keptSpans.push(
+              c.factual
+                ? `<span>${c.text}</span>`
+                : `<span class="crc-out-halluc">${c.text}</span>`
+            );
           }
           const rowClass = kept
             ? c.factual
@@ -994,6 +1001,9 @@
         .join("");
 
       listEl.innerHTML = html;
+      if (outputEl) {
+        outputEl.innerHTML = `<span class="stage-label">Returned response:</span> ${keptSpans.length ? keptSpans.join(" ") : "<em>(abstain)</em>"}`;
+      }
       if (lambdaEl) lambdaEl.textContent = lambda.toFixed(2);
       if (sizeEl) sizeEl.textContent = `${keptCount} of ${claims.length}`;
       if (hitEl) {

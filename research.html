@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/style.css?v=60" />
+  <link rel="stylesheet" href="assets/css/style.css?v=63" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true"></div>
@@ -167,7 +167,7 @@
           <a href="publications.html#paper-angelopoulos2024crc">Conformal risk control</a> extends conformal prediction (<a href="https://link.springer.com/book/10.1007/b106715" target="_blank" rel="noopener">Vovk et al., 2005</a>) from binary coverage to any loss that decreases as a threshold <span class="math">&lambda;</span> gets stricter, such as filtering low-confidence claims from an LLM response to bound its hallucination rate. Given a target risk <span class="math">&alpha;</span>, we calibrate <span class="math">&lambda;</span> on held-out data so expected error stays at or below <span class="math">&alpha;</span> on new prompts, trading completeness for reliability. We apply this to open-ended generation by calibrating when to stop sampling and which responses or claims to keep (<a href="publications.html#paper-quach2024clm">Conformal Language Modeling</a>), and to deciding when an LLM should abstain based on the consistency of its sampled answers (<a href="publications.html#paper-yadkori2024abstention">Conformal Abstention</a>).
         </p>
         <p class="demo-desc">
-          In the toy example below, each generated claim has a confidence score on the left and anything below <span class="math">&lambda;</span> gets dropped. Drag <span class="math">&alpha;</span> to see how stricter targets catch hallucinations (occasionally dropping a lower-confidence factual claim too) while looser targets keep more claims at the risk of letting errors slip through.
+          To give some basic intuition, the toy example below illustrates claim-level factuality filtering. An LLM generates a draft biography that is split into atomic claims, each with a confidence score on the left. We drop any claim scoring below <span class="math">&lambda;</span> and stitch the surviving claims back into the returned response, calibrating <span class="math">&lambda;</span> so the expected false-claim rate stays at or below <span class="math">&alpha;</span>. Drag <span class="math">&alpha;</span> to see stricter targets filter out hallucinations (occasionally dropping a true claim too) while looser targets keep more claims at higher error risk.
         </p>
         <div class="demo-controls">
           <div class="demo-control-group">
@@ -177,8 +177,9 @@
           </div>
         </div>
         <div class="market-stage">
-          <div class="stage-prompt"><span class="stage-label">Prompt:</span> "Write a short biography of Marie Curie."</div>
+          <div class="stage-prompt"><span class="stage-label">Prompt:</span> "Write a short biography of Marie Curie."<br /><span class="stage-label">Draft claims:</span> keep claims with confidence &ge; calibrated cutoff <span class="math">&lambda;</span></div>
           <div id="conformal-claims" class="crc-claims" aria-live="polite"></div>
+          <div id="conformal-output" class="crc-output" aria-live="polite"></div>
         </div>
         <div class="demo-metrics">
           <span class="demo-metric">Calibrated cutoff (<span class="math">&lambda;</span>): <strong id="conformal-lambda">0.80</strong></span>
@@ -201,7 +202,7 @@
     </div>
   </footer>
 
-  <script src="assets/js/demos.js?v=60"></script>
+  <script src="assets/js/demos.js?v=61"></script>
   <script src="assets/js/main.js?v=52"></script>
 </body>
 </html>
