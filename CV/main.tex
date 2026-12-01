@@ -68,8 +68,14 @@
 \newcommand{\resumeItemListStart}{\begin{itemize}[leftmargin=14pt, label=\textcolor{muted}{\textbullet}, itemsep=1pt, parsep=0pt, topsep=2pt]}
 \newcommand{\resumeItemListEnd}{\end{itemize}\vspace{1pt}}
 
-\newcommand{\pubListStart}{\begin{enumerate}[label=\textcolor{muted}{\small\arabic*.}, leftmargin=22pt, align=right, labelsep=6pt, itemsep=4pt, parsep=0pt, topsep=3pt]}
-\newcommand{\pubListEnd}{\end{enumerate}\vspace{-2pt}}
+\newcommand{\pubListStart}{\begin{enumerate}[label=\textcolor{muted}{\small\arabic*.}, leftmargin=22pt, align=right, labelsep=6pt, itemsep=3.5pt, parsep=0pt, topsep=2pt, series=pubs]}
+\newcommand{\pubListResume}{\begin{enumerate}[label=\textcolor{muted}{\small\arabic*.}, leftmargin=22pt, align=right, labelsep=6pt, itemsep=3.5pt, parsep=0pt, topsep=2pt, resume=pubs]}
+\newcommand{\pubListEnd}{\end{enumerate}\vspace{-1pt}}
+
+\newcommand{\pubTopic}[1]{%
+  \needspace{4\baselineskip}%
+  \vspace{5pt}\noindent{\small\bfseries\color{navy}#1}\vspace{1pt}%
+}
 
 % Aligned two-column metadata table for Education
 \newenvironment{eduDetails}{%
@@ -218,35 +224,69 @@ I am a Staff Research Scientist at Google DeepMind. Most of my research is about
 
 %----------PUBLICATIONS-----------------
 \newpage
-\section{Publications}
+\section{Publications and Preprints}
+
+\pubTopic{Multi-Agent Systems and Routing}
 \pubListStart
   \item \small \href{https://arxiv.org/abs/2608.20316}{\textbf{Pandora's AI Model Routing Box: Efficient Allocation with Costly Value Estimation.}} \textbf{Adam Fisch}, Shubhendu Trivedi, Fantine Huot, William W. Cohen, Michael Kaisers, Mirella Lapata, Kate Larson, Jacob Eisenstein. \emph{NeurIPS}, 2026.
-  \item \small \href{https://arxiv.org/abs/2603.02029}{\textbf{Rich Insights from Cheap Signals: Efficient Evaluations via Tensor Factorization.}} Felipe Maia Polo, Aida Nematzadeh, Virginia Aglietti, \textbf{Adam Fisch}, Isabela Albuquerque. \emph{NeurIPS}, 2026.
+  \item \small \href{https://arxiv.org/abs/2610.22201}{\textbf{Decentralized LLM Workflows via Sequential Auctions.}} Ian Gemp, Shubhendu Trivedi, \textbf{Adam Fisch}, Fantine Huot, Michael Kaisers, Mirella Lapata, William W. Cohen, Alekh Agarwal, Kate Larson, Jacob Eisenstein. \emph{arXiv:2610.22201}, 2026.
+  \item \small \href{https://arxiv.org/abs/2610.20587}{\textbf{Price of Anarchy of First-Price Auctions in Agentic Markets.}} Shubhendu Trivedi, Jacob Eisenstein, Alekh Agarwal, Ian Gemp, Michael Kaisers, \textbf{Adam Fisch}. \emph{arXiv:2610.20587}, 2026.
+\pubListEnd
+
+\pubTopic{Collaborative AI and Reasoning}
+\pubListResume
   \item \small \href{https://arxiv.org/abs/2512.03176}{\textbf{Plantain: Plan-Answer Interleaved Reasoning.}} Anthony Liang, Jonathan Berant, \textbf{Adam Fisch}, Abhimanyu Goyal, Kalpesh Krishna, Jacob Eisenstein. \emph{ICML} (\award{Spotlight}), 2026.
   \item \small \href{https://arxiv.org/abs/2602.24188}{\textbf{MT-PingEval: Evaluating Multi-Turn Collaboration with Private Information Games.}} Jacob Eisenstein, Fantine Huot, \textbf{Adam Fisch}, Jonathan Berant, Mirella Lapata. \emph{COLM}, 2026.
   \item \small \href{https://arxiv.org/abs/2512.04068}{\textbf{Learning Steerable Clarification Policies with Collaborative Self-play.}} Jonathan Berant, Maximillian Chen, \textbf{Adam Fisch}, Reza Aghajani, Fantine Huot, Mirella Lapata, Jacob Eisenstein. \emph{COLM}, 2026.
-  \item \small \href{https://arxiv.org/abs/2603.27414}{\textbf{Multiple-Prediction-Powered Inference.}} Charlie Cowen-Breen, Alekh Agarwal, Stephen Bates, William W. Cohen, Jacob Eisenstein, Amir Globerson, \textbf{Adam Fisch}. \emph{ICLR}, 2026.
-  \item \small \href{https://arxiv.org/abs/2507.10524}{\textbf{Mixture-of-Recursions: Learning Dynamic Recursive Depths for Adaptive Token-Level Computation.}} Sangmin Bae, Yujin Kim, Reza Bayat, Sungnyun Kim, Jiyoun Ha, Tal Schuster, \textbf{Adam Fisch}, Hrayr Harutyunyan, Ziwei Ji, Aaron Courville, Se-Young Yun. \emph{NeurIPS}, 2025.
   \item \small \href{https://arxiv.org/abs/2503.14481}{\textbf{Don't Lie to Your Friends: Learning What You Know from Collaborative Self-Play.}} Jacob Eisenstein, Reza Aghajani, \textbf{Adam Fisch}, Dheeru Dua, Fantine Huot, Mirella Lapata, Vicky Zayats, Jonathan Berant. \emph{COLM} (\award{Outstanding Paper Award}), 2025.
+\pubListEnd
+
+\pubTopic{Adaptive and Efficient Inference}
+\pubListResume
+  \item \small \href{https://arxiv.org/abs/2507.10524}{\textbf{Mixture-of-Recursions: Learning Dynamic Recursive Depths for Adaptive Token-Level Computation.}} Sangmin Bae, Yujin Kim, Reza Bayat, Sungnyun Kim, Jiyoun Ha, Tal Schuster, \textbf{Adam Fisch}, Hrayr Harutyunyan, Ziwei Ji, Aaron Courville, Se-Young Yun. \emph{NeurIPS}, 2025.
   \item \small \href{https://arxiv.org/abs/2410.20672}{\textbf{Relaxed Recursive Transformers: Effective Parameter Sharing with Layer-wise LoRA.}} Sangmin Bae, \textbf{Adam Fisch}, Hrayr Harutyunyan, Ziwei Ji, Seungyeon Kim, Tal Schuster. \emph{ICLR}, 2025.
+  \item \small \href{https://arxiv.org/abs/2406.02657}{\textbf{Block Transformer: Global-to-Local Language Modeling for Fast Inference.}} Namgyu Ho, Sangmin Bae, Taehyeon Kim, Hyunjik Jo, Yireun Kim, Tal Schuster, \textbf{Adam Fisch}, James Thorne, Se-Young Yun. \emph{NeurIPS}, 2024.
+  \item \small \href{https://arxiv.org/abs/2207.07061}{\textbf{Confident Adaptive Language Modeling.}} Tal Schuster$^*$, \textbf{Adam Fisch}$^*$, Jai Gupta, Mostafa Dehghani, Dara Bahri, Vinh Q. Tran, Yi Tay, Donald Metzler. \emph{NeurIPS} (\award{Oral}), 2022.
+  \item \small \href{https://arxiv.org/abs/2104.08803}{\textbf{Consistent Accelerated Inference via Confident Adaptive Transformers.}} Tal Schuster$^*$, \textbf{Adam Fisch}$^*$, Tommi Jaakkola, Regina Barzilay. \emph{EMNLP}, 2021.
+\pubListEnd
+
+\pubTopic{Alignment and Reinforcement Learning}
+\pubListResume
   \item \small \href{https://arxiv.org/abs/2410.08146}{\textbf{Rewarding Progress: Scaling Automated Process Verifiers for LLM Reasoning.}} Amrith Setlur, Chirag Nagpal, \textbf{Adam Fisch}, Xinyang Geng, Jacob Eisenstein, Rishabh Agarwal, Alekh Agarwal, Jonathan Berant, Aviral Kumar. \emph{ICLR} (\award{Spotlight}), 2025.
   \item \small \href{https://arxiv.org/abs/2405.19316}{\textbf{Robust Preference Optimization through Reward Model Distillation.}} \textbf{Adam Fisch}, Jacob Eisenstein, Vicky Zayats, Alekh Agarwal, Ahmad Beirami, Chirag Nagpal, Pete Shaw, Jonathan Berant. \emph{TMLR}, 2025.
-  \item \small \href{https://arxiv.org/abs/2312.01692}{\textbf{Risk-Controlling Model Selection via Guided Bayesian Optimization.}} Bracha Laufer-Goldshtein, \textbf{Adam Fisch}, Regina Barzilay, Tommi Jaakkola. \emph{TMLR}, 2025.
-  \item \small \href{https://arxiv.org/abs/2406.04291}{\textbf{Stratified Prediction-Powered Inference for Hybrid Language Model Evaluation.}} \textbf{Adam Fisch}, Joshua Maynez, R. Alex Hofer, Bhuwan Dhingra, Amir Globerson, William W. Cohen. \emph{NeurIPS}, 2024.
-  \item \small \href{https://arxiv.org/abs/2406.02657}{\textbf{Block Transformer: Global-to-Local Language Modeling for Fast Inference.}} Namgyu Ho, Sangmin Bae, Taehyeon Kim, Hyunjik Jo, Yireun Kim, Tal Schuster, \textbf{Adam Fisch}, James Thorne, Se-Young Yun. \emph{NeurIPS}, 2024.
+  \item \small \href{https://arxiv.org/abs/2503.06810}{\textbf{Mitigating Preference Hacking in Policy Optimization with Pessimism.}} Dhawal Gupta, \textbf{Adam Fisch}, Christoph Dann, Alekh Agarwal. \emph{arXiv:2503.06810}, 2025.
   \item \small \href{https://arxiv.org/abs/2312.09244}{\textbf{Helping or Herding? Reward Model Ensembles Mitigate but do not Eliminate Reward Hacking.}} Jacob Eisenstein, Chirag Nagpal, Alekh Agarwal, Ahmad Beirami, Alex D'Amour, DJ Dvijotham, \textbf{Adam Fisch}, Katherine Heller, Stephen Pfohl, Deepak Ramachandran, Peter Shaw, Jonathan Berant. \emph{COLM}, 2024.
+\pubListEnd
+
+\pubTopic{Statistically Efficient Evaluation}
+\pubListResume
+  \item \small \href{https://arxiv.org/abs/2603.02029}{\textbf{Rich Insights from Cheap Signals: Efficient Evaluations via Tensor Factorization.}} Felipe Maia Polo, Aida Nematzadeh, Virginia Aglietti, \textbf{Adam Fisch}, Isabela Albuquerque. \emph{NeurIPS}, 2026.
+  \item \small \href{https://arxiv.org/abs/2603.27414}{\textbf{Multiple-Prediction-Powered Inference.}} Charlie Cowen-Breen, Alekh Agarwal, Stephen Bates, William W. Cohen, Jacob Eisenstein, Amir Globerson, \textbf{Adam Fisch}. \emph{ICLR}, 2026.
+  \item \small \href{https://arxiv.org/abs/2607.05046}{\textbf{CollabEval: Statistically Efficient Collaborative Model Evaluation via Matrix Completion.}} \textbf{Adam Fisch}, Daniel Deutsch, Joshua Maynez, Alekh Agarwal, Jonathan Berant, William W. Cohen, Amir Globerson, Jacob Eisenstein. \emph{arXiv:2607.05046}, 2026.
+  \item \small \href{https://arxiv.org/abs/2604.03257}{\textbf{Robust LLM Evaluation with Boundedly Bad Judges: A Constrained Maximum Likelihood Approach.}} Minghe Shen, Ananth Balashankar, \textbf{Adam Fisch}, David Madras, Miguel Rodrigues. \emph{arXiv:2604.03257}, 2026.
+  \item \small \href{https://arxiv.org/abs/2506.07949}{\textbf{Cost-Optimal Active AI Model Evaluation.}} Anastasios N. Angelopoulos, Jacob Eisenstein, Jonathan Berant, Alekh Agarwal, \textbf{Adam Fisch}. \emph{arXiv:2506.07949}, 2025.
+  \item \small \href{https://arxiv.org/abs/2406.04291}{\textbf{Stratified Prediction-Powered Inference for Hybrid Language Model Evaluation.}} \textbf{Adam Fisch}, Joshua Maynez, R. Alex Hofer, Bhuwan Dhingra, Amir Globerson, William W. Cohen. \emph{NeurIPS}, 2024.
+  \item \small \href{https://arxiv.org/abs/2405.06034}{\textbf{Bayesian Prediction-Powered Inference.}} R. Alex Hofer, Joshua Maynez, Bhuwan Dhingra, \textbf{Adam Fisch}, Amir Globerson, William W. Cohen. \emph{arXiv:2405.06034}, 2024.
+  \item \small \href{https://arxiv.org/abs/2206.04615}{\textbf{Beyond the Imitation Game: Quantifying and Extrapolating the Capabilities of Language Models.}} Aarohi Srivastava, Abhinav Rastogi, Abhishek Rao, Abu Awal Md Shoeb, Abubakar Abid, \textbf{Adam Fisch}, et al. \emph{TMLR} (\award{Featured Certification}), 2023.
+\pubListEnd
+
+\pubTopic{Uncertainty Estimation and Conformal Prediction}
+\pubListResume
+  \item \small \href{https://arxiv.org/abs/2312.01692}{\textbf{Risk-Controlling Model Selection via Guided Bayesian Optimization.}} Bracha Laufer-Goldshtein, \textbf{Adam Fisch}, Regina Barzilay, Tommi Jaakkola. \emph{TMLR}, 2025.
   \item \small \href{https://arxiv.org/abs/2208.02814}{\textbf{Conformal Risk Control.}} Anastasios N. Angelopoulos, Stephen Bates, \textbf{Adam Fisch}, Lihua Lei, Tal Schuster. \emph{ICLR} (\award{Spotlight}), 2024.
   \item \small \href{https://arxiv.org/abs/2306.10193}{\textbf{Conformal Language Modeling.}} Victor Quach$^*$, \textbf{Adam Fisch}$^*$, Tal Schuster, Adam Yala, Jae Ho Sohn, Tommi S. Jaakkola, Regina Barzilay. \emph{ICLR}, 2024.
   \item \small \href{https://arxiv.org/abs/2405.01563}{\textbf{Mitigating LLM Hallucinations via Conformal Abstention.}} Yasin Abbasi Yadkori, Ilja Kuzborskij, David Stutz, Andr\'as Gy\"orgy, \textbf{Adam Fisch}, Arnaud Doucet, Iuliya Beloshapka, Wei-Hung Weng, Yao-Yuan Yang, Csaba Szepesv\'ari, Ali Taylan Cemgil, Nenad Tomasev. \emph{NeurIPS Workshop on Statistical Foundations in LLMs}, 2024.
-  \item \small \href{https://arxiv.org/abs/2206.04615}{\textbf{Beyond the Imitation Game: Quantifying and Extrapolating the Capabilities of Language Models.}} Aarohi Srivastava, Abhinav Rastogi, Abhishek Rao, Abu Awal Md Shoeb, Abubakar Abid, \textbf{Adam Fisch}, et al. \emph{TMLR} (\award{Featured Certification}), 2023.
   \item \small \href{https://arxiv.org/abs/2210.07913}{\textbf{Efficiently Controlling Multiple Risks with Pareto Testing.}} Bracha Laufer-Goldshtein, \textbf{Adam Fisch}, Regina Barzilay, Tommi Jaakkola. \emph{ICLR}, 2023.
   \item \small \href{https://arxiv.org/abs/2208.12084}{\textbf{Calibrated Selective Classification.}} \textbf{Adam Fisch}, Tommi Jaakkola, Regina Barzilay. \emph{TMLR}, 2022.
-  \item \small \href{https://arxiv.org/abs/2207.07061}{\textbf{Confident Adaptive Language Modeling.}} Tal Schuster$^*$, \textbf{Adam Fisch}$^*$, Jai Gupta, Mostafa Dehghani, Dara Bahri, Vinh Q. Tran, Yi Tay, Donald Metzler. \emph{NeurIPS} (\award{Oral}), 2022.
   \item \small \href{https://arxiv.org/abs/2202.07650}{\textbf{Conformal Prediction Sets with Limited False Positives.}} \textbf{Adam Fisch}, Tal Schuster, Tommi Jaakkola, Regina Barzilay. \emph{ICML}, 2022.
-  \item \small \href{https://arxiv.org/abs/2012.15723}{\textbf{Making Pre-trained Language Models Better Few-shot Learners.}} Tianyu Gao$^*$, \textbf{Adam Fisch}$^*$, Danqi Chen. \emph{ACL}, 2021.
-  \item \small \href{https://arxiv.org/abs/2104.08803}{\textbf{Consistent Accelerated Inference via Confident Adaptive Transformers.}} Tal Schuster$^*$, \textbf{Adam Fisch}$^*$, Tommi Jaakkola, Regina Barzilay. \emph{EMNLP}, 2021.
   \item \small \href{https://arxiv.org/abs/2102.08898}{\textbf{Few-shot Conformal Prediction with Auxiliary Tasks.}} \textbf{Adam Fisch}, Tal Schuster, Tommi Jaakkola, Regina Barzilay. \emph{ICML}, 2021.
   \item \small \href{https://arxiv.org/abs/2007.03114}{\textbf{Efficient Conformal Prediction via Cascaded Inference with Expanded Admission.}} \textbf{Adam Fisch}$^*$, Tal Schuster$^*$, Tommi Jaakkola, Regina Barzilay. \emph{ICLR}, 2021.
+\pubListEnd
+
+\pubTopic{Question Answering and Natural Language Processing}
+\pubListResume
+  \item \small \href{https://arxiv.org/abs/2307.05741}{\textbf{Towards Robust and Efficient Continual Language Learning.}} \textbf{Adam Fisch}, Amal Rannen-Triki, Razvan Pascanu, J\"org Bornschein, Angeliki Lazaridou, Elena Gribovskaya, Marc'Aurelio Ranzato. \emph{arXiv:2307.05741}, 2023.
+  \item \small \href{https://arxiv.org/abs/2012.15723}{\textbf{Making Pre-trained Language Models Better Few-shot Learners.}} Tianyu Gao$^*$, \textbf{Adam Fisch}$^*$, Danqi Chen. \emph{ACL}, 2021.
   \item \small \href{https://arxiv.org/abs/2103.08541}{\textbf{Get Your Vitamin C! Robust Fact Verification with Contrastive Evidence.}} Tal Schuster, \textbf{Adam Fisch}, Tommi Jaakkola, Regina Barzilay. \emph{NAACL}, 2021.
   \item \small \href{https://arxiv.org/abs/2011.04264}{\textbf{CapWAP: Captioning with a Purpose.}} \textbf{Adam Fisch}, Kenton Lee, Ming-Wei Chang, Jonathan H. Clark, Regina Barzilay. \emph{EMNLP}, 2020.
   \item \small \href{https://arxiv.org/abs/1910.09753}{\textbf{MRQA 2019 Shared Task: Evaluating Generalization in Reading Comprehension.}} \textbf{Adam Fisch}, Alon Talmor, Robin Jia, Minjoon Seo, Eunsol Choi, Danqi Chen. \emph{MRQA @ EMNLP}, 2019.
@@ -255,20 +295,6 @@ I am a Staff Research Scientist at Google DeepMind. Most of my research is about
   \item \small \href{https://arxiv.org/abs/1705.06476}{\textbf{ParlAI: A Dialog Research Software Platform.}} Alexander H. Miller, Will Feng, \textbf{Adam Fisch}, Jiasen Lu, Dhruv Batra, Antoine Bordes, Devi Parikh, Jason Weston. \emph{EMNLP}, 2017.
   \item \small \href{https://arxiv.org/abs/1704.00051}{\textbf{Reading Wikipedia to Answer Open-Domain Questions.}} Danqi Chen, \textbf{Adam Fisch}, Jason Weston, Antoine Bordes. \emph{ACL}, 2017.
   \item \small \href{https://arxiv.org/abs/1606.03126}{\textbf{Key-Value Memory Networks for Directly Reading Documents.}} Alexander H. Miller, \textbf{Adam Fisch}, Jesse Dodge, Amir-Hossein Karimi, Antoine Bordes, Jason Weston. \emph{EMNLP}, 2016.
-\pubListEnd
-
-%----------PREPRINTS-----------------
-\needspace{10\baselineskip}
-\section{Preprints}
-\pubListStart
-  \item \small \href{https://arxiv.org/abs/2610.22201}{\textbf{Decentralized LLM Workflows via Sequential Auctions.}} Ian Gemp, Shubhendu Trivedi, \textbf{Adam Fisch}, Fantine Huot, Michael Kaisers, Mirella Lapata, William W. Cohen, Alekh Agarwal, Kate Larson, Jacob Eisenstein. \emph{arXiv:2610.22201}, 2026.
-  \item \small \href{https://arxiv.org/abs/2610.20587}{\textbf{Price of Anarchy of First-Price Auctions in Agentic Markets.}} Shubhendu Trivedi, Jacob Eisenstein, Alekh Agarwal, Ian Gemp, Michael Kaisers, \textbf{Adam Fisch}. \emph{arXiv:2610.20587}, 2026.
-  \item \small \href{https://arxiv.org/abs/2607.05046}{\textbf{CollabEval: Statistically Efficient Collaborative Model Evaluation via Matrix Completion.}} \textbf{Adam Fisch}, Daniel Deutsch, Joshua Maynez, Alekh Agarwal, Jonathan Berant, William W. Cohen, Amir Globerson, Jacob Eisenstein. \emph{arXiv:2607.05046}, 2026.
-  \item \small \href{https://arxiv.org/abs/2604.03257}{\textbf{Robust LLM Evaluation with Boundedly Bad Judges: A Constrained Maximum Likelihood Approach.}} Minghe Shen, Ananth Balashankar, \textbf{Adam Fisch}, David Madras, Miguel Rodrigues. \emph{arXiv:2604.03257}, 2026.
-  \item \small \href{https://arxiv.org/abs/2506.07949}{\textbf{Cost-Optimal Active AI Model Evaluation.}} Anastasios N. Angelopoulos, Jacob Eisenstein, Jonathan Berant, Alekh Agarwal, \textbf{Adam Fisch}. \emph{arXiv:2506.07949}, 2025.
-  \item \small \href{https://arxiv.org/abs/2503.06810}{\textbf{Mitigating Preference Hacking in Policy Optimization with Pessimism.}} Dhawal Gupta, \textbf{Adam Fisch}, Christoph Dann, Alekh Agarwal. \emph{arXiv:2503.06810}, 2025.
-  \item \small \href{https://arxiv.org/abs/2405.06034}{\textbf{Bayesian Prediction-Powered Inference.}} R. Alex Hofer, Joshua Maynez, Bhuwan Dhingra, \textbf{Adam Fisch}, Amir Globerson, William W. Cohen. \emph{arXiv:2405.06034}, 2024.
-  \item \small \href{https://arxiv.org/abs/2307.05741}{\textbf{Towards Robust and Efficient Continual Language Learning.}} \textbf{Adam Fisch}, Amal Rannen-Triki, Razvan Pascanu, J\"org Bornschein, Angeliki Lazaridou, Elena Gribovskaya, Marc'Aurelio Ranzato. \emph{arXiv:2307.05741}, 2023.
 \pubListEnd
 
 %----------HONORS & AWARDS-----------------
