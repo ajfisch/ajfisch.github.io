@@ -223,7 +223,7 @@
 
       if (cap) {
         if (tokIdx < tokens.length) {
-          cap.textContent = `Decoding token ${tokIdx + 1} ("${tokens[tokIdx].text}") — exits at Layer ${exits[tokIdx]} (confidence ≥ λ = ${lambda.toFixed(2)})`;
+          cap.textContent = `Decoding token ${tokIdx + 1} ("${tokens[tokIdx].text}"): exits at Layer ${exits[tokIdx]} (confidence ≥ λ = ${lambda.toFixed(2)})`;
         } else if (branched) {
           cap.textContent = `Looser tolerance δ = ${delta.toFixed(2)} (λ = ${lambda.toFixed(2)}): faster (${fullSpeedup}), branching into an alternate fluent summary.`;
         } else {
@@ -474,7 +474,7 @@
       { label: "Step 2 auction: Code A outbids Code B and pays Search B $0.68.", dur: 2500 },
       { label: "Code A writes a solution and auctions off verification to Step 3.", dur: 1900 },
       { label: "Step 3 auction: Verify A outbids Verify B and pays Code A $0.86.", dur: 2500 },
-      { label: "Verify A completes the task and collects the $1.00 reward—every winner along the chain is paid by the next.", dur: 2900 }
+      { label: "Verify A completes the task and collects the $1.00 reward, with every winner along the chain paid by the next.", dur: 2900 }
     ];
 
     const stages = [
