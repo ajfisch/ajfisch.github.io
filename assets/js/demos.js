@@ -684,18 +684,18 @@
     watch(svg);
 
     const boxes = [
-      { name: "Math Specialist", res: 0.85, val: 0.72, x: 112 },
-      { name: "Code Agent",      res: 0.78, val: 0.84, x: 292 },
-      { name: "Generalist",      res: 0.71, val: 0.68, x: 472 },
-      { name: "Fast Small",      res: 0.58, val: 0.55, x: 652 }
+      { name: "Math Specialist", cheap: 0.78, res: 0.85, val: 0.72, x: 112 },
+      { name: "Code Agent",      cheap: 0.71, res: 0.78, val: 0.84, x: 292 },
+      { name: "Generalist",      cheap: 0.65, res: 0.71, val: 0.68, x: 472 },
+      { name: "Fast Small",      cheap: 0.54, res: 0.58, val: 0.55, x: 652 }
     ];
 
     const phases = [
-      { label: 'Sort the specialists by reservation price <span class="math">r</span>, highest first.', dur: 1900 },
-      { label: 'Pay <span class="math">c</span> to check the Math Specialist: <span class="math">v</span> = 0.72, below the next <span class="math">r</span> (0.78), so keep going.', dur: 2600 },
-      { label: 'Pay <span class="math">c</span> to check the Code Agent: <span class="math">v</span> = 0.84.', dur: 2100 },
-      { label: 'Stop: the best value so far (0.84) beats every remaining <span class="math">r</span>.', dur: 2300 },
-      { label: 'Route to the Code Agent, without paying to check the other two.', dur: 2600 }
+      { label: 'Sort specialists by reservation price <span class="math">r</span> (from each cheap estimate <span class="math">f</span>), highest first.', dur: 2100 },
+      { label: 'Pay <span class="math">c</span> to run the accurate estimator <span class="math">g</span> on Math Specialist (<span class="math">g</span> = 0.72, below next <span class="math">r</span> = 0.78, so keep going).', dur: 2800 },
+      { label: 'Pay <span class="math">c</span> to run <span class="math">g</span> on Code Agent, giving a refined estimate of <span class="math">g</span> = 0.84.', dur: 2200 },
+      { label: 'Stop: the best refined estimate so far (0.84) beats every remaining <span class="math">r</span>.', dur: 2300 },
+      { label: 'Commit to the Code Agent without paying to run <span class="math">g</span> on the other two.', dur: 2600 }
     ];
 
     let dotsWrap = null;
@@ -754,7 +754,7 @@
         const tag = isWinner ? "SELECTED" : isSkipped ? "NOT CHECKED" : isOpened ? "CHECKED" : `#${i + 1} IN ORDER`;
         const tagCol = isWinner ? "#25594b" : isOpened ? "#24436b" : "#687382";
         const revealing = isOpening && t < 0.4;
-        const valText = isOpened ? (revealing ? "checking…" : `${M("v")} = ${b.val.toFixed(2)}`) : `${M("v")} = ?`;
+        const valText = isOpened ? (revealing ? "estimating…" : `${M("g")} = ${b.val.toFixed(2)}`) : `${M("g")} = ?`;
         const valCol = isWinner ? "#25594b" : isOpened ? "#24436b" : "#8b95a5";
 
         return `
@@ -763,7 +763,7 @@
             <rect x="${b.x - 70}" y="68" width="140" height="112" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="${isWinner ? 1.8 : 1.2}" stroke-dasharray="${isSkipped ? "5 4" : "0"}" />
             <text x="${b.x}" y="90" text-anchor="middle" fill="${tagCol}" font-size="9.5" font-weight="700" letter-spacing="0.06em" ${F}>${tag}</text>
             <text x="${b.x}" y="112" text-anchor="middle" fill="#181c22" font-size="12.5" font-weight="600" ${F}>${b.name}</text>
-            <text x="${b.x}" y="130" text-anchor="middle" fill="#5c6675" font-size="10.5" ${F}>${M("r")} = ${b.res.toFixed(2)}</text>
+            <text x="${b.x}" y="130" text-anchor="middle" fill="#5c6675" font-size="10" ${F}>${M("f")} = ${b.cheap.toFixed(2)} · ${M("r")} = ${b.res.toFixed(2)}</text>
             <rect x="${b.x - 42}" y="142" width="84" height="25" rx="5" fill="#ffffff" stroke="${stroke}" stroke-width="1" />
             <text x="${b.x}" y="158.5" text-anchor="middle" fill="${valCol}" font-size="11.5" font-weight="600" ${F}>${valText}</text>
           </g>`;
@@ -773,17 +773,17 @@
       if (p === 1 || p === 2) {
         const bx = boxes[p - 1].x;
         costTag = `
-          <rect x="${bx - 36}" y="12" width="72" height="20" rx="4" fill="#faf3eb" stroke="#d9b896" stroke-width="1" />
-          <text x="${bx}" y="25.5" text-anchor="middle" fill="#854a1b" font-size="9.5" font-weight="600" ${F}>open (−${M("c")})</text>`;
+          <rect x="${bx - 42}" y="12" width="84" height="20" rx="4" fill="#faf3eb" stroke="#d9b896" stroke-width="1" />
+          <text x="${bx}" y="25.5" text-anchor="middle" fill="#854a1b" font-size="9.5" font-weight="600" ${F}>query ${M("g")} (−${M("c")})</text>`;
       }
 
       const stop = p >= 3;
       const tallyCol = stop ? "#25594b" : "#3b4452";
       const tally = best === null
-        ? "Nothing checked yet"
+        ? `No costly ${M("g")} queries yet`
         : stop
-        ? `Checked 2 of 4 · cost paid: 2${M("c")} · best ${M("v")} = 0.84 ≥ remaining ${M("r")} (0.71) → stop`
-        : `Checked ${opened} of 4 · cost paid: ${spent}${M("c")} · best ${M("v")} so far = ${best.toFixed(2)} · next ${M("r")} = ${boxes[opened].res.toFixed(2)}`;
+        ? `Queried ${M("g")} on 2 of 4 · cost: 2${M("c")} · best ${M("g")} = 0.84 ≥ remaining ${M("r")} (0.71) → stop`
+        : `Queried ${M("g")} on ${opened} of 4 · cost: ${spent}${M("c")} · best ${M("g")} = ${best.toFixed(2)} · next ${M("r")} = ${boxes[opened].res.toFixed(2)}`;
       const tallyMarkup = `
         <rect x="120" y="196" width="520" height="30" rx="6" fill="${stop ? "#edf6f3" : "#ffffff"}" stroke="${stop ? "#2f6f5e" : "#cfd6e0"}" stroke-width="1.1" />
         <text x="380" y="215.5" text-anchor="middle" fill="${tallyCol}" font-size="11.5" font-weight="500" ${F}>${tally}</text>`;

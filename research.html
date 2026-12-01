@@ -51,7 +51,7 @@
           <button id="pandora-anim-toggle" type="button" class="demo-btn">Pause</button>
         </div>
         <p class="demo-desc">
-          Given a query and a pool of specialist models, a router wants to pick the best one in terms of quality and cost. Accurately estimating how well each specialist will do, however, is often hard and costly itself. This has a clean analogy to the Pandora's Box problem (<a href="https://doi.org/10.2307/1910412" target="_blank" rel="noopener">Weitzman, 1979</a>). Each specialist starts with a cheap prior estimate, and the router can pay <span class="math">c</span> to run a more accurate estimator ("open the box"). Under obligatory inspection, Weitzman's optimal rule orders specialists by their reservation price <span class="math">r</span> and stops as soon as the best value found so far beats the remaining reservation prices (in routing, we also handle the non-obligatory case where you can commit to a specialist sight-unseen). In the toy example with four specialists below, we pay to check the first two, and once the Code Agent turns out to be worth 0.84, we stop inspecting and commit to using it.
+          Given a query and a pool of specialist models, a router wants to pick the best one in terms of quality and cost. Accurately estimating how well each specialist will do, however, is often hard and costly itself. This has a clean analogy to the Pandora's Box problem (<a href="https://doi.org/10.2307/1910412" target="_blank" rel="noopener">Weitzman, 1979</a>). Each specialist starts with a cheap prior estimate <span class="math">f</span>, and the router can pay <span class="math">c</span> to query a more accurate value estimator <span class="math">g</span> ("open the box"). Under obligatory inspection, Weitzman's optimal rule orders specialists by their reservation price <span class="math">r</span> and stops as soon as the best refined estimate found so far beats the remaining reservation prices (in routing, we also handle the non-obligatory case where you can commit to a specialist sight-unseen). In the toy example with four specialists below, we pay <span class="math">c</span> to query <span class="math">g</span> on the first two, and once the Code Agent's refined estimate comes back at 0.84, we stop inspecting and commit to using it.
         </p>
         <div class="market-stage">
           <svg id="pandora-anim-svg" viewBox="0 0 760 236" role="img" aria-label="Looping animation of Weitzman's Pandora's Box model routing algorithm inspecting specialists and stopping early"></svg>
@@ -195,7 +195,7 @@
     </div>
   </footer>
 
-  <script src="assets/js/demos.js?v=57"></script>
+  <script src="assets/js/demos.js?v=58"></script>
   <script src="assets/js/main.js?v=52"></script>
 </body>
 </html>
