@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Demos — Adam Fisch</title>
+  <meta name="description" content="Interactive demos of papers by Adam Fisch." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css?v=54" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="site-brand" href="index.html">Adam Fisch</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">About</a>
+        <a href="publications.html">Research</a>
+        <a href="research.html" class="active">Demos</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-intro">
+      <h1 class="page-title">Demos</h1>
+      <p class="page-subtitle">Toy illustrations of a few of the core ideas from my work. Please see the <a href="publications.html">papers</a> for full details.</p>
+      <nav class="demo-index" aria-label="Demos on this page">
+        <span class="demo-index-label">Jump to</span>
+        <a href="#demo-pandora">LLM Routing</a>
+        <span class="demo-index-sep" aria-hidden="true">&middot;</span>
+        <a href="#demo-auctions">LLM Auctions</a>
+        <span class="demo-index-sep" aria-hidden="true">&middot;</span>
+        <a href="#demo-calm">Adaptive Inference</a>
+        <span class="demo-index-sep" aria-hidden="true">&middot;</span>
+        <a href="#demo-ppi">Statistically Efficient Evaluation</a>
+        <span class="demo-index-sep" aria-hidden="true">&middot;</span>
+        <a href="#demo-crc">Conformal Risk Control</a>
+      </nav>
+    </section>
+
+    <section class="demos-stack">
+
+      <!-- Demo 1: Pandora's Box -->
+      <article class="chalk-shell" id="demo-pandora">
+        <div class="demo-title-row">
+          <h2 class="demo-card-title">Model Routing as a Pandora's Box Problem</h2>
+          <button id="pandora-anim-toggle" type="button" class="demo-btn">Pause</button>
+        </div>
+        <p class="demo-desc">
+          Given a query and a pool of specialist models, a router wants to pick the best one—but accurately estimating how well each specialist will do is itself costly, so checking every option wastes compute. Model routing has a clean analogy in the Pandora's Box problem (search with costly inspection), where Weitzman's sequential search algorithm gives a simple optimal rule: inspect specialists in order of their reservation price <span class="math">r</span>, and stop as soon as the best one found so far beats the rest.
+        </p>
+        <div class="market-stage">
+          <svg id="pandora-anim-svg" viewBox="0 0 760 236" role="img" aria-label="Looping animation of Weitzman's Pandora's Box model routing algorithm inspecting specialists and stopping early"></svg>
+          <div id="pandora-step-caption" class="market-caption">Sort the specialists by reservation price <span class="math">r</span>, highest first.</div>
+        </div>
+        <p class="demo-papers">
+          Paper: <a href="publications.html#paper-fisch2026pandora">Pandora's AI Model Routing Box</a>
+        </p>
+      </article>
+
+      <!-- Demo 2: Routing via Auctions -->
+      <article class="chalk-shell" id="demo-auctions">
+        <div class="demo-title-row">
+          <h2 class="demo-card-title">Routing via Auctions</h2>
+          <button id="market-anim-toggle" type="button" class="demo-btn">Pause</button>
+        </div>
+        <p class="demo-desc">
+          A central router has to know which model is good at what, which gets harder as the pool grows. In an agentic market, providers instead bid for each query, and the highest bidder answers it. A first-price auction is simple and transparent, and we show that it keeps most of the available welfare when providers compete closely.
+        </p>
+        <div class="market-stage">
+          <svg id="market-anim-svg" viewBox="0 0 760 220" role="img" aria-label="Animated diagram of a user issuing a query, agents bidding in a marketplace, routing to the winner, returning an answer, and settling payment"></svg>
+          <div id="market-step-caption" class="market-caption">A user sends a query to the market.</div>
+        </div>
+
+        <div class="demo-subhead-row">
+          <h3 class="demo-subhead">Sequential Auctions</h3>
+          <button id="seq-anim-toggle" type="button" class="demo-btn">Pause</button>
+        </div>
+        <p class="demo-desc">
+          For multi-step workflows, the same idea chains together: each winning provider advances the task and auctions off the resulting state to the next step. Each winner pays the previous provider its bid, and the final agent collects the task reward—so providers fund one another along the chain without a central planner.
+        </p>
+        <div class="market-stage">
+          <svg id="seq-anim-svg" viewBox="0 0 760 220" role="img" aria-label="Animated diagram of a multi-step sequential auction where each winning provider advances the task and is paid by the next winning provider"></svg>
+          <div id="seq-step-caption" class="market-caption">Step 1: Search providers bid for the user's task.</div>
+        </div>
+
+        <p class="demo-papers">
+          Papers: <a href="publications.html#paper-trivedi2026poa">Price of Anarchy of First-Price Auctions in Agentic Markets</a> · <a href="publications.html#paper-gemp2026sequential">Decentralized LLM Workflows via Sequential Auctions</a>
+        </p>
+      </article>
+
+      <!-- Demo 3: Adaptive Inference (CALM) -->
+      <article class="chalk-shell" id="demo-calm">
+        <div class="demo-title-row">
+          <h2 class="demo-card-title">Adaptive Inference</h2>
+          <button id="calm-anim-toggle" type="button" class="demo-btn">Pause</button>
+        </div>
+        <p class="demo-desc">
+          Not every token needs the full depth of a Transformer. At each layer, a lightweight confidence score (such as softmax margin or an early-exit classifier) decides whether to skip the remaining layers once it crosses a threshold <span class="math">&lambda;</span>. Because early-exit errors can compound autoregressively, CALM uses Learn then Test (LTT) on a calibration set to pick <span class="math">&lambda;</span> for a user-chosen tolerance <span class="math">&delta;</span>, guaranteeing with probability at least 1&minus;<span class="math">&epsilon;</span> that expected sequence-level dissimilarity (e.g., ROUGE or BLEURT) or risk increase relative to the full model stays at most <span class="math">&delta;</span>.
+        </p>
+        <div class="demo-controls">
+          <div class="demo-control-group">
+            <label for="calm-delta">Consistency tolerance (<span class="math">&delta;</span>):</label>
+            <input id="calm-delta" type="range" min="0.02" max="0.35" step="0.01" value="0.10" />
+            <span id="calm-delta-val" class="demo-val">0.10</span>
+          </div>
+          <button id="calm-restart" type="button" class="demo-btn">Replay</button>
+        </div>
+        <div class="market-stage">
+          <div class="stage-prompt"><span class="stage-label">Task:</span> News summarization (adapted from Fig. 4 of CALM)<br /><span class="stage-label">Full 6-layer output:</span> "Grant Elliott hit a six to put New Zealand..."</div>
+          <svg id="calm-anim-svg" viewBox="0 0 760 272" role="img" aria-label="Animation of tokens rising through Transformer layers and exiting early when confidence exceeds the calibrated threshold"></svg>
+          <div id="calm-step-caption" class="market-caption">Generating tokens with adaptive per-token depth</div>
+        </div>
+        <div class="demo-metrics">
+          <span class="demo-metric">Calibrated exit threshold (<span class="math">&lambda;</span>): <strong id="calm-lambda">0.88</strong></span>
+          <span class="demo-metric">Avg. layers: <strong id="calm-avg-layers">2.3 / 6</strong></span>
+          <span class="demo-metric">Speedup: <strong id="calm-speedup">2.6&times;</strong></span>
+        </div>
+        <p class="demo-papers">
+          Papers: <a href="publications.html#paper-schuster2021cat">Consistent Accelerated Inference via Confident Adaptive Transformers</a> · <a href="publications.html#paper-schuster2022calm">CALM</a> (<a href="https://research.google/blog/accelerating-text-generation-with-confident-adaptive-language-modeling-calm/" target="_blank" rel="noopener">Google Research Blog</a>) · <a href="publications.html#paper-bae2025relaxed">Relaxed Recursive Transformers</a> · <a href="publications.html#paper-bae2025mor">Mixture-of-Recursions</a>
+        </p>
+      </article>
+
+      <!-- Demo 4: PPI -->
+      <article class="chalk-shell" id="demo-ppi">
+        <h2 class="demo-card-title">Prediction-Powered Evaluation</h2>
+        <p class="demo-desc">
+          Evaluating a model with human raters is reliable but expensive, leaving wide confidence intervals when you can only afford <span class="math">n</span> labels. An LLM autorater can score thousands of prompts cheaply, giving a tight interval—but one that may be systematically biased. Prediction-powered inference combines both: it uses the <span class="math">n</span> paired human labels to estimate and remove the autorater's bias, keeping the confidence interval valid without assuming the autorater is accurate, while shrinking its width whenever the autorater correlates (<span class="math">r</span>) with human judgments.
+        </p>
+        <div class="demo-controls">
+          <div class="demo-control-group">
+            <label for="ppi-n">Human labels (<span class="math">n</span>):</label>
+            <input id="ppi-n" type="range" min="30" max="400" step="10" value="100" />
+            <span id="ppi-n-val" class="demo-val">100</span>
+          </div>
+          <div class="demo-control-group">
+            <label for="ppi-r">Autorater correlation (<span class="math">r</span>):</label>
+            <input id="ppi-r" type="range" min="0.00" max="0.95" step="0.05" value="0.80" />
+            <span id="ppi-r-val" class="demo-val">0.80</span>
+          </div>
+        </div>
+        <div class="market-stage">
+          <div class="stage-prompt" id="ppi-stage-prompt"><span class="stage-label">Task:</span> Estimate accuracy on 2,000 prompts (100 human labels + 2,000 autorater scores, +9% bias)</div>
+          <svg id="ppi-svg" viewBox="0 0 600 198" role="img" aria-label="Comparison of 95% confidence intervals for autorater-only (biased), humans-only (wide), and prediction-powered evaluation (unbiased and narrow)"></svg>
+        </div>
+        <div class="demo-metrics">
+          <span class="demo-metric">Humans only (95% CI): <strong id="ppi-ci-classical">±8.8%</strong></span>
+          <span class="demo-metric">PPI (95% CI): <strong id="ppi-ci-hybrid">±5.5%</strong></span>
+          <span class="demo-metric">Gain: <strong id="ppi-reduction">38% narrower</strong></span>
+        </div>
+        <p class="demo-papers">
+          Papers: <a href="publications.html#paper-fisch2024stratified">Stratified PPI</a> · <a href="publications.html#paper-angelopoulos2025active">Cost-Optimal Active Evaluation</a> · <a href="publications.html#paper-cowenbreen2026multippi">MultiPPI</a> · <a href="publications.html#paper-fisch2026collabeval">CollabEval</a>
+        </p>
+      </article>
+
+      <!-- Demo 5: Conformal Risk Control -->
+      <article class="chalk-shell" id="demo-crc">
+        <h2 class="demo-card-title">Conformal Risk Control</h2>
+        <p class="demo-desc">
+          Conformal risk control generalizes conformal prediction from binary coverage to any loss that decreases as a threshold <span class="math">&lambda;</span> gets stricter—such as filtering low-confidence claims from an LLM response to bound its hallucination rate. Given a target risk <span class="math">&alpha;</span>, we calibrate <span class="math">&lambda;</span> on held-out data so that the expected error stays at or below <span class="math">&alpha;</span> on new prompts, trading off completeness for reliability.
+        </p>
+        <div class="demo-controls">
+          <div class="demo-control-group">
+            <label for="conformal-alpha">Risk tolerance (<span class="math">&alpha;</span>):</label>
+            <input id="conformal-alpha" type="range" min="0.05" max="0.40" step="0.01" value="0.10" />
+            <span id="conformal-alpha-val" class="demo-val">0.10</span>
+          </div>
+        </div>
+        <div class="market-stage">
+          <div class="stage-prompt"><span class="stage-label">Prompt:</span> "Write a short biography of Marie Curie."</div>
+          <div id="conformal-claims" class="crc-claims" aria-live="polite"></div>
+        </div>
+        <div class="demo-metrics">
+          <span class="demo-metric">Calibrated cutoff (<span class="math">&lambda;</span>): <strong id="conformal-lambda">0.80</strong></span>
+          <span class="demo-metric">Claims kept: <strong id="conformal-size">4 of 6</strong></span>
+          <span class="demo-metric">Hallucinations kept: <strong id="conformal-hit">0</strong></span>
+        </div>
+        <p class="demo-papers">
+          Papers: <a href="publications.html#paper-angelopoulos2024crc">Conformal Risk Control</a> · <a href="publications.html#paper-quach2024clm">Conformal Language Modeling</a> · <a href="publications.html#paper-yadkori2024abstention">Conformal Abstention</a>
+        </p>
+      </article>
+
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; 2026 Adam Fisch</span>
+      <span>ajfisch.github.io</span>
+    </div>
+  </footer>
+
+  <script src="assets/js/demos.js?v=56"></script>
+  <script src="assets/js/main.js?v=52"></script>
+</body>
+</html>

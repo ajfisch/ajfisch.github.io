@@ -1,0 +1,315 @@
+%-------------------------
+% Curriculum Vitae — Adam J. Fisch
+%-------------------------
+
+\documentclass[letterpaper,10pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=0.63in, top=0.52in, bottom=0.52in, headheight=14pt, headsep=10pt]{geometry}
+\usepackage[charter]{mathdesign} % Bitstream Charter
+\usepackage{microtype}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{fancyhdr}
+\usepackage{fontawesome}
+\usepackage{academicons}
+\usepackage{ragged2e}
+\usepackage{needspace}
+\usepackage{tikz}
+\usepackage[pdftex, colorlinks=true, urlcolor=navy, linkcolor=navy, citecolor=navy]{hyperref}
+
+% Editorial palette matching ajfisch.github.io
+\definecolor{navy}{RGB}{27,58,99}
+\definecolor{ink}{RGB}{24,28,34}
+\definecolor{muted}{RGB}{96,106,122}
+\definecolor{rulegray}{RGB}{210,217,226}
+\definecolor{awardcol}{RGB}{154,84,30}
+
+\color{ink}
+\linespread{1.03}
+
+% Subtle running header on pages 2+, no footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\footnotesize\color{muted}Adam J. Fisch}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+\urlstyle{same}
+\raggedbottom
+\setlength{\tabcolsep}{0in}
+
+% Clean section headings in slate-navy with hairline divider
+\titleformat{\section}{
+  \vspace{4pt}\large\bfseries\color{navy}\raggedright
+}{}{0em}{}[\color{rulegray}{\titlerule[0.6pt]}\vspace{2pt}]
+\titlespacing*{\section}{0pt}{6pt}{3pt}
+
+%-------------------------
+% Custom commands
+\newcommand{\award}[1]{\textcolor{awardcol}{\textbf{#1}}}
+
+\newcommand{\resumeSubheading}[4]{%
+  \item[]%
+  \begin{tabular*}{\linewidth}{l@{\extracolsep{\fill}}r}
+    \textbf{#1} & {\small\color{muted}#2} \\[2pt]
+    \textit{\small #3} & {\small\color{muted}#4} \\
+  \end{tabular*}\vspace{-3pt}%
+}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0pt, label={}, itemsep=3pt, parsep=0pt, topsep=1.5pt]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}\vspace{-3pt}}
+
+\newcommand{\resumeItemListStart}{\begin{itemize}[leftmargin=14pt, label=\textcolor{muted}{\textbullet}, itemsep=1pt, parsep=0pt, topsep=2pt]}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{1pt}}
+
+\newcommand{\pubListStart}{\begin{enumerate}[label=\textcolor{muted}{\small\arabic*.}, leftmargin=22pt, align=right, labelsep=6pt, itemsep=4pt, parsep=0pt, topsep=3pt]}
+\newcommand{\pubListEnd}{\end{enumerate}\vspace{-2pt}}
+
+% Aligned two-column metadata table for Education
+\newenvironment{eduDetails}{%
+  \vspace{3pt}\par\noindent\small
+  \renewcommand{\arraystretch}{1.16}%
+  \tabularx{\linewidth}{@{}>{\leavevmode\color{muted}\bfseries}p{0.84in}@{\hspace{8pt}}X@{}}%
+}{%
+  \endtabularx\vspace{2pt}%
+}
+
+% Award / talk two-column row
+\newcommand{\datedRow}[2]{%
+  \item[]%
+  \begin{tabular*}{\linewidth}{@{}p{0.86\linewidth}@{\extracolsep{\fill}}r@{}}
+    {\small #1} & {\small\color{muted}#2} \\
+  \end{tabular*}%
+}
+
+%-------------------------------------------
+%%%%%%  CV STARTS HERE  %%%%%%%%%%%%%%%%%%%%
+%-------------------------------------------
+\begin{document}
+\thispagestyle{empty}
+
+%----------HEADER-----------------
+\begin{center}
+  {\fontsize{22}{26}\selectfont\bfseries\color{navy} Adam J. Fisch}\\[6pt]
+  {\small
+    \faEnvelopeO~\href{mailto:fisch@google.com}{fisch@google.com} \hspace{5pt}{\color{rulegray}|}\hspace{5pt}%
+    \faGlobe~\href{https://ajfisch.github.io}{ajfisch.github.io} \hspace{5pt}{\color{rulegray}|}\hspace{5pt}%
+    \aiGoogleScholar~\href{https://scholar.google.com/citations?user=LYRkQhMAAAAJ&hl=en}{Scholar} \hspace{5pt}{\color{rulegray}|}\hspace{5pt}%
+    \faGithub~\href{https://github.com/ajfisch}{GitHub} \hspace{5pt}{\color{rulegray}|}\hspace{5pt}%
+    \faLinkedin~\href{https://www.linkedin.com/in/ajfisch/}{LinkedIn} \hspace{5pt}{\color{rulegray}|}\hspace{5pt}%
+    \faTwitter~\href{https://x.com/adamjfisch}{@adamjfisch}
+  }
+\end{center}
+
+\vspace{-4pt}
+{\color{navy}\hrule height 0.85pt}
+\vspace{2pt}
+
+%----------SUMMARY-----------------
+\section{Summary}
+{\small\justifying
+I am a Staff Research Scientist at Google DeepMind. Most of my research is about building AI systems that are smarter about their own limitations and budgets: how much compute to spend on a problem, when to ask for help or route tasks to another agent, and how to evaluate outputs reliably without exhaustive labeling. It draws on a mix of statistics, economics, and machine learning algorithms. Recently, my work has focused on multi-agent systems (both auctions/mechanism design for routing and collaborative reinforcement learning), adaptive, efficient inference (early exiting, recursive Transformers, and depthwise batching), reward hacking in RLHF, statistically efficient evaluation (prediction-powered inference, collaborative evaluation, and item response theory), and conformal risk control. I work primarily in Python, JAX, and PyTorch; for examples of open-source research code I wrote (by hand!) before coding agents, see \href{https://github.com/facebookresearch/DrQA}{DrQA} and \href{https://github.com/google-research/language/tree/master/language/capwap}{CapWAP}.\par}
+
+%----------WORK EXPERIENCE-----------------
+\section{Work Experience}
+\resumeSubHeadingListStart
+
+  % Google DeepMind with LinkedIn-style vertical progression timeline
+  \item[]
+  \begin{tabular*}{\linewidth}{l@{\extracolsep{\fill}}r}
+    \textbf{Google DeepMind} & {\small\color{muted}Seattle, WA} \\
+  \end{tabular*}\\[3pt]
+  \begin{tikzpicture}[baseline=(top.base)]
+    % Vertical connector rail + two milestone dots
+    \draw[color=rulegray, line width=0.9pt] (0,0) -- (0,-15.5pt);
+    \fill[navy] (0,0) circle (2.3pt);
+    \fill[muted] (0,-15.5pt) circle (2.1pt);
+    % Role 1
+    \node[anchor=west, inner sep=0pt] (top) at (11pt, 0) {%
+      \makebox[\dimexpr\linewidth-11pt\relax][s]{%
+        \textit{\small\textbf{Staff Research Scientist}}\hfill{\small\color{muted}2026 -- Present}%
+      }%
+    };
+    % Role 2
+    \node[anchor=west, inner sep=0pt] at (11pt, -15.5pt) {%
+      \makebox[\dimexpr\linewidth-11pt\relax][s]{%
+        \textit{\small Senior Research Scientist}\hfill{\small\color{muted}Sep 2023 -- 2026}%
+      }%
+    };
+  \end{tikzpicture}
+  \vspace{1pt}
+  \resumeItemListStart
+    \item \small Research on multi-agent coordination, model routing, auction-based mechanism design, and collaborative self-play RL.
+    \item \small Developed adaptive and recursive Transformer architectures, process verifiers, pessimistic RLHF, and statistically efficient evaluation.
+    \item \small Hosted and advised student researchers across multi-agent systems, reasoning, efficient architectures, and evaluation.
+  \resumeItemListEnd
+
+  \resumeSubheading
+    {MIT Computer Science and Artificial Intelligence Laboratory}{Cambridge, MA}
+    {Research Assistant}{Sep 2017 -- Sep 2023}
+    \resumeItemListStart
+      \item \small Ph.D. research on natural language processing, uncertainty estimation, efficient inference, and few-shot learning.
+    \resumeItemListEnd
+
+  \resumeSubheading
+    {Facebook AI Research}{New York, NY}
+    {Research Engineer}{Aug 2015 -- Aug 2017}
+    \resumeItemListStart
+      \item \small Implemented large-scale representation learning and ranking algorithms; researched neural NLP and open-domain QA.
+    \resumeItemListEnd
+
+\resumeSubHeadingListEnd
+
+\vspace{2pt}\noindent{\footnotesize\bfseries\color{muted}\textsc{Internships}}\vspace{-2pt}
+\resumeSubHeadingListStart
+
+  \resumeSubheading
+    {DeepMind}{London, UK}
+    {Research Scientist Intern (Host: Marc'Aurelio Ranzato)}{Jun 2022 -- Oct 2022}
+    \resumeItemListStart
+      \item \small Continual learning for NLP; released \href{https://arxiv.org/abs/2307.05741}{\emph{Towards Robust and Efficient Continual Language Learning}} (arXiv 2023).
+    \resumeItemListEnd
+
+  \resumeSubheading
+    {Google AI Language}{Seattle, WA}
+    {Research Scientist Intern (Host: Kenton Lee)}{Jun 2019 -- Feb 2020}
+    \resumeItemListStart
+      \item \small Built information-seeking image captioning systems; published \href{https://aclanthology.org/2020.emnlp-main.705/}{\emph{CapWAP: Captioning with a Purpose}} (EMNLP 2020).
+    \resumeItemListEnd
+
+  \resumeSubheading
+    {Facebook}{New York, NY}
+    {Software Engineering Intern (Host: Valentin Stanciu)}{May 2014 -- Aug 2014}
+    \resumeItemListStart
+      \item \small Worked on the Photos infrastructure team enhancing privacy checks.
+    \resumeItemListEnd
+
+\resumeSubHeadingListEnd
+
+%----------EDUCATION-----------------
+\section{Education}
+\resumeSubHeadingListStart
+
+  \resumeSubheading
+    {Massachusetts Institute of Technology (MIT)}{Cambridge, MA}
+    {Ph.D. in Electrical Engineering and Computer Science \ {\color{rulegray}|}\ GPA: 4.9/5.0}{Sep 2017 -- Sep 2023}
+  \begin{eduDetails}
+    Thesis & \href{https://dspace.mit.edu/entities/publication/9e090d0a-8d7b-43b4-845c-f741bc4a7b85}{Conformal Methods for Efficient and Reliable Deep Learning} \\
+    Advisors & Regina Barzilay and Tommi Jaakkola \\
+  \end{eduDetails}
+
+  \vspace{1pt}
+  \resumeSubheading
+    {Princeton University}{Princeton, NJ}
+    {B.S.E. in Mechanical and Aerospace Engineering \ {\color{rulegray}|}\ GPA: 3.89/4.0}{Sep 2011 -- May 2015}
+  \begin{eduDetails}
+    Thesis & \href{https://ajfisch.github.io/marvin.html}{MARVIN: Multimodally Advantaged Robotic Vehicle for Improved Navigation} (Advisors: Clarence Rowley, Andrew Houck) \\
+    Certificates & Applications of Computing; Robotics and Intelligent Systems \\
+    Honors & Summa Cum Laude; Phi Beta Kappa; Sigma Xi; Tau Beta Pi \\
+  \end{eduDetails}
+
+\resumeSubHeadingListEnd
+
+%----------PUBLICATIONS-----------------
+\newpage
+\section{Publications}
+\pubListStart
+  \item \small \href{https://arxiv.org/abs/2608.20316}{\textbf{Pandora's AI Model Routing Box: Efficient Allocation with Costly Value Estimation.}} \textbf{Adam Fisch}, Shubhendu Trivedi, Fantine Huot, William W. Cohen, Michael Kaisers, Mirella Lapata, Kate Larson, Jacob Eisenstein. \emph{NeurIPS}, 2026.
+  \item \small \href{https://arxiv.org/abs/2603.02029}{\textbf{Rich Insights from Cheap Signals: Efficient Evaluations via Tensor Factorization.}} Felipe Maia Polo, Aida Nematzadeh, Virginia Aglietti, \textbf{Adam Fisch}, Isabela Albuquerque. \emph{NeurIPS}, 2026.
+  \item \small \href{https://arxiv.org/abs/2512.03176}{\textbf{Plantain: Plan-Answer Interleaved Reasoning.}} Anthony Liang, Jonathan Berant, \textbf{Adam Fisch}, Abhimanyu Goyal, Kalpesh Krishna, Jacob Eisenstein. \emph{ICML} (\award{Spotlight}), 2026.
+  \item \small \href{https://arxiv.org/abs/2602.24188}{\textbf{MT-PingEval: Evaluating Multi-Turn Collaboration with Private Information Games.}} Jacob Eisenstein, Fantine Huot, \textbf{Adam Fisch}, Jonathan Berant, Mirella Lapata. \emph{COLM}, 2026.
+  \item \small \href{https://arxiv.org/abs/2512.04068}{\textbf{Learning Steerable Clarification Policies with Collaborative Self-play.}} Jonathan Berant, Maximillian Chen, \textbf{Adam Fisch}, Reza Aghajani, Fantine Huot, Mirella Lapata, Jacob Eisenstein. \emph{COLM}, 2026.
+  \item \small \href{https://arxiv.org/abs/2603.27414}{\textbf{Multiple-Prediction-Powered Inference.}} Charlie Cowen-Breen, Alekh Agarwal, Stephen Bates, William W. Cohen, Jacob Eisenstein, Amir Globerson, \textbf{Adam Fisch}. \emph{ICLR}, 2026.
+  \item \small \href{https://arxiv.org/abs/2507.10524}{\textbf{Mixture-of-Recursions: Learning Dynamic Recursive Depths for Adaptive Token-Level Computation.}} Sangmin Bae, Yujin Kim, Reza Bayat, Sungnyun Kim, Jiyoun Ha, Tal Schuster, \textbf{Adam Fisch}, Hrayr Harutyunyan, Ziwei Ji, Aaron Courville, Se-Young Yun. \emph{NeurIPS}, 2025.
+  \item \small \href{https://arxiv.org/abs/2503.14481}{\textbf{Don't Lie to Your Friends: Learning What You Know from Collaborative Self-Play.}} Jacob Eisenstein, Reza Aghajani, \textbf{Adam Fisch}, Dheeru Dua, Fantine Huot, Mirella Lapata, Vicky Zayats, Jonathan Berant. \emph{COLM} (\award{Outstanding Paper Award}), 2025.
+  \item \small \href{https://arxiv.org/abs/2410.20672}{\textbf{Relaxed Recursive Transformers: Effective Parameter Sharing with Layer-wise LoRA.}} Sangmin Bae, \textbf{Adam Fisch}, Hrayr Harutyunyan, Ziwei Ji, Seungyeon Kim, Tal Schuster. \emph{ICLR}, 2025.
+  \item \small \href{https://arxiv.org/abs/2410.08146}{\textbf{Rewarding Progress: Scaling Automated Process Verifiers for LLM Reasoning.}} Amrith Setlur, Chirag Nagpal, \textbf{Adam Fisch}, Xinyang Geng, Jacob Eisenstein, Rishabh Agarwal, Alekh Agarwal, Jonathan Berant, Aviral Kumar. \emph{ICLR} (\award{Spotlight}), 2025.
+  \item \small \href{https://arxiv.org/abs/2405.19316}{\textbf{Robust Preference Optimization through Reward Model Distillation.}} \textbf{Adam Fisch}, Jacob Eisenstein, Vicky Zayats, Alekh Agarwal, Ahmad Beirami, Chirag Nagpal, Pete Shaw, Jonathan Berant. \emph{TMLR}, 2025.
+  \item \small \href{https://arxiv.org/abs/2312.01692}{\textbf{Risk-Controlling Model Selection via Guided Bayesian Optimization.}} Bracha Laufer-Goldshtein, \textbf{Adam Fisch}, Regina Barzilay, Tommi Jaakkola. \emph{TMLR}, 2025.
+  \item \small \href{https://arxiv.org/abs/2406.04291}{\textbf{Stratified Prediction-Powered Inference for Hybrid Language Model Evaluation.}} \textbf{Adam Fisch}, Joshua Maynez, R. Alex Hofer, Bhuwan Dhingra, Amir Globerson, William W. Cohen. \emph{NeurIPS}, 2024.
+  \item \small \href{https://arxiv.org/abs/2406.02657}{\textbf{Block Transformer: Global-to-Local Language Modeling for Fast Inference.}} Namgyu Ho, Sangmin Bae, Taehyeon Kim, Hyunjik Jo, Yireun Kim, Tal Schuster, \textbf{Adam Fisch}, James Thorne, Se-Young Yun. \emph{NeurIPS}, 2024.
+  \item \small \href{https://arxiv.org/abs/2312.09244}{\textbf{Helping or Herding? Reward Model Ensembles Mitigate but do not Eliminate Reward Hacking.}} Jacob Eisenstein, Chirag Nagpal, Alekh Agarwal, Ahmad Beirami, Alex D'Amour, DJ Dvijotham, \textbf{Adam Fisch}, Katherine Heller, Stephen Pfohl, Deepak Ramachandran, Peter Shaw, Jonathan Berant. \emph{COLM}, 2024.
+  \item \small \href{https://arxiv.org/abs/2208.02814}{\textbf{Conformal Risk Control.}} Anastasios N. Angelopoulos, Stephen Bates, \textbf{Adam Fisch}, Lihua Lei, Tal Schuster. \emph{ICLR} (\award{Spotlight}), 2024.
+  \item \small \href{https://arxiv.org/abs/2306.10193}{\textbf{Conformal Language Modeling.}} Victor Quach$^*$, \textbf{Adam Fisch}$^*$, Tal Schuster, Adam Yala, Jae Ho Sohn, Tommi S. Jaakkola, Regina Barzilay. \emph{ICLR}, 2024.
+  \item \small \href{https://arxiv.org/abs/2405.01563}{\textbf{Mitigating LLM Hallucinations via Conformal Abstention.}} Yasin Abbasi Yadkori, Ilja Kuzborskij, David Stutz, Andr\'as Gy\"orgy, \textbf{Adam Fisch}, Arnaud Doucet, Iuliya Beloshapka, Wei-Hung Weng, Yao-Yuan Yang, Csaba Szepesv\'ari, Ali Taylan Cemgil, Nenad Tomasev. \emph{NeurIPS Workshop on Statistical Foundations in LLMs}, 2024.
+  \item \small \href{https://arxiv.org/abs/2206.04615}{\textbf{Beyond the Imitation Game: Quantifying and Extrapolating the Capabilities of Language Models.}} Aarohi Srivastava, Abhinav Rastogi, Abhishek Rao, Abu Awal Md Shoeb, Abubakar Abid, \textbf{Adam Fisch}, et al. \emph{TMLR} (\award{Featured Certification}), 2023.
+  \item \small \href{https://arxiv.org/abs/2210.07913}{\textbf{Efficiently Controlling Multiple Risks with Pareto Testing.}} Bracha Laufer-Goldshtein, \textbf{Adam Fisch}, Regina Barzilay, Tommi Jaakkola. \emph{ICLR}, 2023.
+  \item \small \href{https://arxiv.org/abs/2208.12084}{\textbf{Calibrated Selective Classification.}} \textbf{Adam Fisch}, Tommi Jaakkola, Regina Barzilay. \emph{TMLR}, 2022.
+  \item \small \href{https://arxiv.org/abs/2207.07061}{\textbf{Confident Adaptive Language Modeling.}} Tal Schuster$^*$, \textbf{Adam Fisch}$^*$, Jai Gupta, Mostafa Dehghani, Dara Bahri, Vinh Q. Tran, Yi Tay, Donald Metzler. \emph{NeurIPS} (\award{Oral}), 2022.
+  \item \small \href{https://arxiv.org/abs/2202.07650}{\textbf{Conformal Prediction Sets with Limited False Positives.}} \textbf{Adam Fisch}, Tal Schuster, Tommi Jaakkola, Regina Barzilay. \emph{ICML}, 2022.
+  \item \small \href{https://arxiv.org/abs/2012.15723}{\textbf{Making Pre-trained Language Models Better Few-shot Learners.}} Tianyu Gao$^*$, \textbf{Adam Fisch}$^*$, Danqi Chen. \emph{ACL}, 2021.
+  \item \small \href{https://arxiv.org/abs/2104.08803}{\textbf{Consistent Accelerated Inference via Confident Adaptive Transformers.}} Tal Schuster$^*$, \textbf{Adam Fisch}$^*$, Tommi Jaakkola, Regina Barzilay. \emph{EMNLP}, 2021.
+  \item \small \href{https://arxiv.org/abs/2102.08898}{\textbf{Few-shot Conformal Prediction with Auxiliary Tasks.}} \textbf{Adam Fisch}, Tal Schuster, Tommi Jaakkola, Regina Barzilay. \emph{ICML}, 2021.
+  \item \small \href{https://arxiv.org/abs/2007.03114}{\textbf{Efficient Conformal Prediction via Cascaded Inference with Expanded Admission.}} \textbf{Adam Fisch}$^*$, Tal Schuster$^*$, Tommi Jaakkola, Regina Barzilay. \emph{ICLR}, 2021.
+  \item \small \href{https://arxiv.org/abs/2103.08541}{\textbf{Get Your Vitamin C! Robust Fact Verification with Contrastive Evidence.}} Tal Schuster, \textbf{Adam Fisch}, Tommi Jaakkola, Regina Barzilay. \emph{NAACL}, 2021.
+  \item \small \href{https://arxiv.org/abs/2011.04264}{\textbf{CapWAP: Captioning with a Purpose.}} \textbf{Adam Fisch}, Kenton Lee, Ming-Wei Chang, Jonathan H. Clark, Regina Barzilay. \emph{EMNLP}, 2020.
+  \item \small \href{https://arxiv.org/abs/1910.09753}{\textbf{MRQA 2019 Shared Task: Evaluating Generalization in Reading Comprehension.}} \textbf{Adam Fisch}, Alon Talmor, Robin Jia, Minjoon Seo, Eunsol Choi, Danqi Chen. \emph{MRQA @ EMNLP}, 2019.
+  \item \small \href{https://arxiv.org/abs/1909.09279}{\textbf{Working Hard or Hardly Working: Challenges of Integrating Typology into Neural Dependency Parsers.}} \textbf{Adam Fisch}$^*$, Jiang Guo$^*$, Regina Barzilay. \emph{EMNLP}, 2019.
+  \item \small \href{https://arxiv.org/abs/1709.03856}{\textbf{StarSpace: Embed All The Things!}} Ledell Wu, \textbf{Adam Fisch}, Sumit Chopra, Keith Adams, Antoine Bordes, Jason Weston. \emph{AAAI}, 2018.
+  \item \small \href{https://arxiv.org/abs/1705.06476}{\textbf{ParlAI: A Dialog Research Software Platform.}} Alexander H. Miller, Will Feng, \textbf{Adam Fisch}, Jiasen Lu, Dhruv Batra, Antoine Bordes, Devi Parikh, Jason Weston. \emph{EMNLP}, 2017.
+  \item \small \href{https://arxiv.org/abs/1704.00051}{\textbf{Reading Wikipedia to Answer Open-Domain Questions.}} Danqi Chen, \textbf{Adam Fisch}, Jason Weston, Antoine Bordes. \emph{ACL}, 2017.
+  \item \small \href{https://arxiv.org/abs/1606.03126}{\textbf{Key-Value Memory Networks for Directly Reading Documents.}} Alexander H. Miller, \textbf{Adam Fisch}, Jesse Dodge, Amir-Hossein Karimi, Antoine Bordes, Jason Weston. \emph{EMNLP}, 2016.
+\pubListEnd
+
+%----------PREPRINTS-----------------
+\needspace{10\baselineskip}
+\section{Preprints}
+\pubListStart
+  \item \small \href{https://arxiv.org/abs/2610.22201}{\textbf{Decentralized LLM Workflows via Sequential Auctions.}} Ian Gemp, Shubhendu Trivedi, \textbf{Adam Fisch}, Fantine Huot, Michael Kaisers, Mirella Lapata, William W. Cohen, Alekh Agarwal, Kate Larson, Jacob Eisenstein. \emph{arXiv:2610.22201}, 2026.
+  \item \small \href{https://arxiv.org/abs/2610.20587}{\textbf{Price of Anarchy of First-Price Auctions in Agentic Markets.}} Shubhendu Trivedi, Jacob Eisenstein, Alekh Agarwal, Ian Gemp, Michael Kaisers, \textbf{Adam Fisch}. \emph{arXiv:2610.20587}, 2026.
+  \item \small \href{https://arxiv.org/abs/2607.05046}{\textbf{CollabEval: Statistically Efficient Collaborative Model Evaluation via Matrix Completion.}} \textbf{Adam Fisch}, Daniel Deutsch, Joshua Maynez, Alekh Agarwal, Jonathan Berant, William W. Cohen, Amir Globerson, Jacob Eisenstein. \emph{arXiv:2607.05046}, 2026.
+  \item \small \href{https://arxiv.org/abs/2604.03257}{\textbf{Robust LLM Evaluation with Boundedly Bad Judges: A Constrained Maximum Likelihood Approach.}} Minghe Shen, Ananth Balashankar, \textbf{Adam Fisch}, David Madras, Miguel Rodrigues. \emph{arXiv:2604.03257}, 2026.
+  \item \small \href{https://arxiv.org/abs/2506.07949}{\textbf{Cost-Optimal Active AI Model Evaluation.}} Anastasios N. Angelopoulos, Jacob Eisenstein, Jonathan Berant, Alekh Agarwal, \textbf{Adam Fisch}. \emph{arXiv:2506.07949}, 2025.
+  \item \small \href{https://arxiv.org/abs/2503.06810}{\textbf{Mitigating Preference Hacking in Policy Optimization with Pessimism.}} Dhawal Gupta, \textbf{Adam Fisch}, Christoph Dann, Alekh Agarwal. \emph{arXiv:2503.06810}, 2025.
+  \item \small \href{https://arxiv.org/abs/2405.06034}{\textbf{Bayesian Prediction-Powered Inference.}} R. Alex Hofer, Joshua Maynez, Bhuwan Dhingra, \textbf{Adam Fisch}, Amir Globerson, William W. Cohen. \emph{arXiv:2405.06034}, 2024.
+  \item \small \href{https://arxiv.org/abs/2307.05741}{\textbf{Towards Robust and Efficient Continual Language Learning.}} \textbf{Adam Fisch}, Amal Rannen-Triki, Razvan Pascanu, J\"org Bornschein, Angeliki Lazaridou, Elena Gribovskaya, Marc'Aurelio Ranzato. \emph{arXiv:2307.05741}, 2023.
+\pubListEnd
+
+%----------HONORS & AWARDS-----------------
+\needspace{10\baselineskip}
+\section{Honors and Awards}
+\begin{itemize}[leftmargin=0pt, label={}, itemsep=2.5pt, parsep=0pt, topsep=2pt]
+  \datedRow{\textbf{Spotlight Paper}, ICML (\href{https://arxiv.org/abs/2512.03176}{\emph{Plantain}}); ICLR (\href{https://arxiv.org/abs/2410.08146}{\emph{Rewarding Progress}}); ICLR (\href{https://arxiv.org/abs/2208.02814}{\emph{Conformal Risk Control}})}{2024--2026}
+  \datedRow{\textbf{Outstanding Paper Award}, COLM (\href{https://arxiv.org/abs/2503.14481}{\emph{Don't Lie to Your Friends}})}{2025}
+  \datedRow{\textbf{Featured Certification}, TMLR (\href{https://arxiv.org/abs/2206.04615}{\emph{Beyond the Imitation Game}})}{2023}
+  \datedRow{\textbf{Oral Presentation}, NeurIPS (\href{https://arxiv.org/abs/2207.07061}{\emph{Confident Adaptive Language Modeling}})}{2022}
+  \datedRow{\textbf{NSF Graduate Research Fellowship}, MIT}{2017--2022}
+  \datedRow{\textbf{Calvin Dodd MacCracken Senior Thesis Award}, Princeton University}{2015}
+  \datedRow{\textbf{Donald Janssen Dike Award for Excellence in Undergraduate Research} (1st place), Princeton}{2015}
+  \datedRow{\textbf{John Marshall II Memorial Funding Award} \& \textbf{Shapiro Prize for Academic Excellence}, Princeton}{2012--2015}
+\end{itemize}
+
+%----------PATENTS-----------------
+\needspace{9\baselineskip}
+\section{Patents}
+\begin{itemize}[leftmargin=0pt, label={}, itemsep=2.5pt, parsep=0pt, topsep=2pt]
+  \datedRow{\href{https://patents.google.com/patent/EP4722978A1/en}{\textbf{Efficient decoding of output sequences using parameter sharing.}} EP4722978A1 / US20260093982A1}{2026}
+  \datedRow{\href{https://patents.google.com/patent/WO2025165950A1/en}{\textbf{Conformal abstention for neural networks.}} WO2025165950A1}{2025}
+  \datedRow{\href{https://patents.google.com/patent/WO2024015591A1/en}{\textbf{Efficient decoding of output sequences using adaptive early exiting.}} WO2024015591A1}{2024}
+  \datedRow{\href{https://patents.google.com/patent/US10706074B2/en}{\textbf{Embeddings with multiple relationships.}} US10706074B2}{2020}
+  \datedRow{\href{https://patents.google.com/patent/US20180357240A1/en}{\textbf{Key-Value Memory Networks.}} US20180357240A1}{2018}
+\end{itemize}
+
+%----------INVITED TALKS-----------------
+\needspace{8\baselineskip}
+\section{Invited Talks and Tutorials}
+\begin{itemize}[leftmargin=0pt, label={}, itemsep=2.5pt, parsep=0pt, topsep=2pt]
+  \datedRow{Invited Speaker, ICML Workshop on Statistical Frameworks for Uncertainty in Agentic Systems}{2026}
+  \datedRow{Invited Speaker, ASA Symposium on Statistical Learning and Data Science (SLDS)}{2026}
+  \datedRow{Invited Speaker, IMS International Conference on Statistics and Data Science (ICSDS)}{2024}
+  \datedRow{Co-instructor, Tutorial on \href{https://sites.google.com/view/uncertainty-nlp}{Uncertainty Estimation for Natural Language Processing}, COLING}{2022}
+\end{itemize}
+
+%----------SERVICE-----------------
+\needspace{7\baselineskip}
+\section{Service}
+{\small\justifying
+Co-organizer of the \href{https://mrqa.github.io/2021/}{Machine Reading for Question Answering (MRQA)} workshops (EMNLP 2019, 2021) and co-instructor of the \href{https://sites.google.com/view/uncertainty-nlp}{Uncertainty Estimation for NLP} tutorial (COLING 2022). Area Chair for NeurIPS 2026, COLM 2026, and ICML 2027, and reviewer for ACL, AAAI, COLM, EMNLP, ICLR, ICML, NAACL, NeurIPS, JMLR, and JAIR. Previously served as a teaching assistant for \href{https://learning-modules.mit.edu/class/index.html?uuid=/course/6/sp19/6.883\#info}{MIT 6.883} (Modeling with Machine Learning) and as an instructor for MIT Professional Education.\par}
+
+\end{document}

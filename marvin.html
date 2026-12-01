@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MARVIN — Adam Fisch</title>
+  <meta name="description" content="MARVIN: Multimodally Advantaged Robotic Vehicle for Improved Navigation — Princeton University Senior Thesis by Adam Fisch and Maksimilian Shatkhin." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css?v=54" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="site-brand" href="index.html">Adam Fisch</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">About</a>
+        <a href="publications.html">Research</a>
+        <a href="research.html">Demos</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-intro project-intro">
+      <a class="back-link" href="index.html">&larr; Back to About</a>
+      <h1 class="page-title">MARVIN</h1>
+      <p class="project-subtitle">Multimodally Advantaged Robotic Vehicle for Improved Navigation</p>
+      <p class="project-meta">
+        Princeton University Senior Thesis (2015) &middot; Adam Fisch &amp; Maksimilian Shatkhin &middot; Advised by Andrew Houck and Clarence Rowley
+      </p>
+      <div class="project-links">
+        <a class="project-btn primary" href="assets/pdf/marvin.pdf" target="_blank" rel="noopener">Full Thesis (PDF)</a>
+        <a class="project-btn" href="assets/pdf/marvin_slides.pdf" target="_blank" rel="noopener">Slides (PDF)</a>
+        <a class="project-btn" href="https://engineering.princeton.edu/news/2015/06/02/record-sized-class-2015-celebrated-scholarship-and-service" target="_blank" rel="noopener">Princeton Engineering Feature</a>
+        <span class="award-badge">Calvin Dodd MacCracken Senior Thesis Award</span>
+      </div>
+    </section>
+
+    <!-- Hero Photo -->
+    <section class="project-section">
+      <figure class="project-figure" style="margin-top: 0;">
+        <img src="assets/img/marvin/top-view.jpg" alt="Top view of MARVIN showing the orange acrylic chassis and onboard electronics" />
+        <figcaption>Top view of the MARVIN prototype, with the laser-cut cast acrylic top plate, onboard Arduino Mega, motor drivers, and battery packs.</figcaption>
+      </figure>
+    </section>
+
+    <!-- Overview -->
+    <section class="project-section">
+      <h2 class="project-heading">Overview</h2>
+      <div class="project-prose">
+        <p>
+          Wheels are fast, stable, and efficient on flat ground, but get stuck on curbs, sand, and rough obstacles. Legs handle rough terrain well, but are slow and energy-hungry on smooth surfaces. Most wheel-legged hybrids either give up clean rolling in wheel mode or carry heavy, separately actuated legs that take seconds to switch.
+        </p>
+        <p>
+          MARVIN takes a different approach, inspired by a camera aperture. Each wheel consists of two coaxial disks connected by three slotted spoke legs. When both disks rotate together, the wheel rolls normally with the legs tucked completely inside its rim. Offsetting the phase between the disks swings the legs out continuously into a spoke wheel for climbing, letting the robot switch modes on the fly.
+        </p>
+      </div>
+
+      <div class="project-grid-2">
+        <figure class="project-figure">
+          <img src="assets/img/marvin/side-wheels.jpg" alt="MARVIN in wheel mode with spoke legs retracted" />
+          <figcaption>Wheel mode: spoke legs fully retracted inside the wheel perimeter for smooth, efficient rolling.</figcaption>
+        </figure>
+        <figure class="project-figure">
+          <img src="assets/img/marvin/side-legs.jpg" alt="MARVIN in leg mode with spoke legs extended" />
+          <figcaption>Leg mode: coaxial disks offset in phase to extend the slotted spoke legs for climbing obstacles.</figcaption>
+        </figure>
+      </div>
+
+      <figure class="project-figure project-figure-diagram">
+        <img src="assets/img/marvin/mechanism.png" alt="Diagram of the coaxial-disk leg extension mechanism" />
+        <figcaption>Aperture-inspired leg extension mechanism: a relative rotation between the inner and outer coaxial disks retracts (left) or extends (right) the slotted spoke legs, with continuously variable leg length.</figcaption>
+      </figure>
+    </section>
+
+    <!-- Prototype & Experiments -->
+    <section class="project-section">
+      <h2 class="project-heading">Implementation</h2>
+      <div class="project-prose">
+        <p>
+          We built a working prototype with CNC-machined gears in 3D-printed coaxial gearboxes, a laser-cut acrylic chassis, and an Arduino master-slave controller regulating wheel speed (PI) and disk phase offset (PID). Onboard current sensors and a three-axis accelerometer logged power draw, vertical stability, and speed across controlled bump fields and outdoor terrains (grass, leaves, sand, gravel, and curbs).
+        </p>
+        <p>
+          Using those empirical measurements, we also simulated a hybrid A* planner that picks both route and mode—rolling around obstacles when cheaper, or deploying legs over rough terrain. Under manual control, MARVIN approached curbs on wheels, extended its legs to climb over, and retracted them to keep rolling.
+        </p>
+      </div>
+
+      <div class="project-grid-2">
+        <figure class="project-figure">
+          <img src="assets/img/marvin/wheel-proto.jpg" alt="Final spoke-wheel assembly" />
+          <figcaption>Spoke-wheel module after several 3D-printed iterations.</figcaption>
+        </figure>
+        <figure class="project-figure">
+          <img src="assets/img/marvin/gearbox.jpg" alt="3D-printed coaxial gearbox with CNC-machined gears" />
+          <figcaption>3D-printed coaxial gearbox with CNC-machined gears.</figcaption>
+        </figure>
+      </div>
+
+      <div class="project-grid-3">
+        <figure class="project-figure">
+          <img src="assets/img/marvin/terrain-grass.jpg" alt="MARVIN testing on grass" />
+          <figcaption>Outdoor test on long grass.</figcaption>
+        </figure>
+        <figure class="project-figure">
+          <img src="assets/img/marvin/terrain-sand.jpg" alt="MARVIN testing on loose sand" />
+          <figcaption>Traversing loose sand in leg mode.</figcaption>
+        </figure>
+        <figure class="project-figure">
+          <img src="assets/img/marvin/terrain-curb.jpg" alt="MARVIN climbing a concrete curb" />
+          <figcaption>Deploying legs to climb a curb.</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; 2026 Adam Fisch</span>
+      <span><a href="index.html">&larr; Back to About</a></span>
+    </div>
+  </footer>
+</body>
+</html>
