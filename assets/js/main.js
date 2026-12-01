@@ -85,84 +85,124 @@ ${venueLine}
     if (!wrap || !window.PUBLICATIONS) return;
 
     const rows = [
-      "Multi-Agent & Routing",
-      "Reasoning & Collaboration",
-      "Efficient Evaluation",
-      "Alignment",
-      "Efficient Inference",
-      "Uncertainty & Conformal",
-      "QA & NLP"
+      { topic: "Multi-Agent & Routing",     color: "#24518c" },
+      { topic: "Reasoning & Collaboration", color: "#2f6f5e" },
+      { topic: "Efficient Evaluation",      color: "#5b5ea6" },
+      { topic: "Alignment",                 color: "#8b5a3c" },
+      { topic: "Efficient Inference",       color: "#2b6cb0" },
+      { topic: "Uncertainty & Conformal",   color: "#2c7a7b" },
+      { topic: "QA & NLP",                  color: "#64748b" }
     ];
+
+    // Quiet direct callouts on landmark papers (side: -1 left, +1 right)
+    const CALLOUTS = {
+      "fisch2026pandora":     { text: "Pandora's Box", side: -1 },
+      "eisenstein2025dontlie":{ text: "Don't Lie",     side: -1 },
+      "fisch2024stratified":  { text: "Stratified PPI",side: -1 },
+      "fisch2026collabeval":  { text: "CollabEval",    side: -1, rowOff: -1 },
+      "eisenstein2024herding":{ text: "Reward Hacking",side: -1 },
+      "schuster2022calm":     { text: "CALM",          side: -1 },
+      "bae2025mor":           { text: "MoR",           side: 1 },
+      "angelopoulos2024crc":  { text: "CRC",           side: 1 },
+      "gao2021lm-bff":        { text: "LM-BFF",        side: 1 },
+      "chen2017drqa":         { text: "DrQA",          side: 1 },
+      "miller2016kvmemnn":    { text: "KV-MemNN",      side: 1 }
+    };
 
     const minY = 2016;
     const maxY = 2026;
-    const labelX = 128;
-    const xStart = 148;
-    const xEnd = 796;
-    const rowH = 19;
-    const topPad = 12;
-    const axisY = topPad + rows.length * rowH + 6;
+    const labelX = 122;
+    const xStart = 144;
+    const xEnd = 804;
+    const rowH = 24;
+    const topPad = 10;
+    const axisY = topPad + rows.length * rowH + 8;
     const svgH = axisY + 18;
     const yearX = (yr) => xStart + ((yr - minY) / (maxY - minY)) * (xEnd - xStart);
 
-    // Year gridlines & ticks
-    let grid = "";
+    // Subtle vertical year hairlines & bottom axis
+    let grid = `<line x1="${xStart - 10}" y1="${axisY - 4}" x2="${xEnd + 10}" y2="${axisY - 4}" stroke="#e3dfd7" stroke-width="1" />`;
     for (let yr = minY; yr <= maxY; yr++) {
       const x = yearX(yr);
+      const isMajor = yr === 2016 || yr === 2021 || yr === 2026;
       grid += `
-        <line x1="${x.toFixed(1)}" y1="${topPad - 4}" x2="${x.toFixed(1)}" y2="${axisY - 4}" stroke="#eceae4" stroke-width="1" />
-        <text x="${x.toFixed(1)}" y="${axisY + 11}" text-anchor="middle" fill="#6b7280" font-size="9.5" font-weight="500" font-family="var(--font-sans)">${yr}</text>
+        <line x1="${x.toFixed(1)}" y1="${topPad - 2}" x2="${x.toFixed(1)}" y2="${axisY - 4}" stroke="${isMajor ? "#e6e2da" : "#f1eee8"}" stroke-width="1" />
+        <text x="${x.toFixed(1)}" y="${axisY + 11}" text-anchor="middle" fill="${isMajor ? "#404854" : "#7c8594"}" font-size="9.5" font-weight="${isMajor ? 600 : 400}" font-family="var(--font-sans)">${yr}</text>
       `;
     }
 
     const rowMarkup = rows
-      .map((topic, ri) => {
+      .map(({ topic, color }, ri) => {
         const y = topPad + ri * rowH + rowH / 2;
         const isActive = activeTopic === topic;
         const dimmed = activeTopic !== "All" && !isActive;
 
-        // Papers matching this topic (respecting awardsOnly filter)
+        // Place each paper on its primary topic row (topics[0]) so the chart stays clean and uncluttered
         const papers = window.PUBLICATIONS.filter((p) => {
-          if (!p.topics.includes(topic)) return false;
+          if (p.topics[0] !== topic) return false;
           if (awardsOnly && !p.award) return false;
           return true;
         });
 
-        // Group by year for clean horizontal jitter without overlap
+        // Group by year and compute exact x positions
         const byYear = new Map();
         papers.forEach((p) => {
           if (!byYear.has(p.year)) byYear.set(p.year, []);
           byYear.get(p.year).push(p);
         });
 
+        // Build contiguous span capsules (split if gap > 2 years so we never draw empty 5-year wires)
         const yrs = Array.from(byYear.keys()).sort((a, b) => a - b);
-        const spanLine =
-          yrs.length >= 2
-            ? `<line x1="${yearX(yrs[0]).toFixed(1)}" y1="${y}" x2="${yearX(yrs[yrs.length - 1]).toFixed(1)}" y2="${y}" stroke="${isActive ? "#2c5282" : "#dfdCD5"}" stroke-width="${isActive ? 1.4 : 1.1}" opacity="${isActive ? 0.45 : 0.9}" />`
-            : "";
+        const spans = [];
+        yrs.forEach((yr) => {
+          if (!spans.length || yr - spans[spans.length - 1][1] > 2) {
+            spans.push([yr, yr]);
+          } else {
+            spans[spans.length - 1][1] = yr;
+          }
+        });
+
+        const capsuleMarkup = spans
+          .map(([y0, y1]) => {
+            const x0 = yearX(y0) - 11;
+            const x1 = yearX(y1) + 11;
+            return `<rect x="${x0.toFixed(1)}" y="${(y - 7).toFixed(1)}" width="${(x1 - x0).toFixed(1)}" height="14" rx="7" fill="${color}" fill-opacity="${isActive ? 0.16 : 0.085}" />`;
+          })
+          .join("");
 
         let dots = "";
+        let callouts = "";
         byYear.forEach((list, yr) => {
           list.sort((a, b) => (a.arxiv || "").localeCompare(b.arxiv || ""));
           const baseX = yearX(yr);
-          const step = list.length > 3 ? 8.5 : 10;
+          const step = list.length > 3 ? 8.5 : 9.5;
           list.forEach((p, idx) => {
             const dx = (idx - (list.length - 1) / 2) * step;
             const cx = Math.max(xStart - 6, Math.min(xEnd + 6, baseX + dx));
             const isAward = Boolean(p.award);
-            const fill = isAward ? "#9a541e" : "#2c5282";
-            const r = isAward ? 4.3 : 3.8;
+            const r = isAward ? 4.4 : 3.6;
             const venueLabel = p.preprint ? `arXiv ${p.year}` : p.venue;
             const safeTitle = p.title.replace(/"/g, "&quot;");
             const safeMeta = `${venueLabel}${p.award ? ` · ${p.award}` : ""}`.replace(/"/g, "&quot;");
-            dots += `<circle class="tl-dot" cx="${cx.toFixed(1)}" cy="${y}" r="${r}" fill="${fill}" stroke="#ffffff" stroke-width="1.2" data-id="${p.id}" data-title="${safeTitle}" data-meta="${safeMeta}" />`;
+            const ring = isAward
+              ? `<circle cx="${cx.toFixed(1)}" cy="${y}" r="6.2" fill="none" stroke="${color}" stroke-width="1" stroke-opacity="0.45" pointer-events="none" />`
+              : "";
+            dots += `${ring}<circle class="tl-dot" cx="${cx.toFixed(1)}" cy="${y}" r="${r}" fill="${color}" stroke="#fffefd" stroke-width="1.3" data-id="${p.id}" data-r="${r}" data-title="${safeTitle}" data-meta="${safeMeta}" />`;
+
+            const co = CALLOUTS[p.id];
+            if (co && !co.rowOff) {
+              const tx = co.side < 0 ? yearX(yr) - (list.length * step) / 2 - 7 : yearX(yr) + (list.length * step) / 2 + 7;
+              const anchor = co.side < 0 ? "end" : "start";
+              callouts += `<text class="tl-callout" x="${tx.toFixed(1)}" y="${y + 3}" text-anchor="${anchor}" fill="#57606e" font-size="8.8" font-weight="500" font-family="var(--font-sans)">${co.text}</text>`;
+            }
           });
         });
 
         return `
-          <g class="tl-row" opacity="${dimmed ? 0.24 : 1}">
-            <text class="tl-label" x="${labelX}" y="${y + 3.5}" text-anchor="end" fill="${isActive ? "#1b3a63" : "#404854"}" font-size="10.5" font-weight="${isActive ? 600 : 500}" font-family="var(--font-sans)" data-topic="${topic}">${label(topic)}</text>
-            ${spanLine}
+          <g class="tl-row" opacity="${dimmed ? 0.22 : 1}">
+            <text class="tl-label" x="${labelX}" y="${y + 3.5}" text-anchor="end" fill="${isActive ? color : "#2b313b"}" font-size="10.5" font-weight="${isActive ? 600 : 500}" font-family="var(--font-sans)" data-topic="${topic}">${label(topic)}</text>
+            ${capsuleMarkup}
+            ${callouts}
             ${dots}
           </g>
         `;
@@ -170,15 +210,15 @@ ${venueLine}
       .join("");
 
     const defaultReadout = `
-      <span>Hover a dot to preview &middot; click a dot to open paper &middot; click a topic to filter</span>
+      <span>Click a topic to filter &middot; hover or click any paper dot</span>
       <span class="tl-legend">
-        <span class="tl-legend-item"><span class="tl-swatch" style="background:#2c5282;"></span>Paper</span>
-        <span class="tl-legend-item"><span class="tl-swatch" style="background:#9a541e;"></span>Oral / spotlight / award</span>
+        <span class="tl-legend-item"><span class="tl-swatch" style="background:#24518c;"></span>Paper</span>
+        <span class="tl-legend-item"><span class="tl-swatch" style="background:#24518c; box-shadow: 0 0 0 1.5px #fffefd, 0 0 0 2.6px rgba(36,81,140,0.5);"></span>Oral / spotlight / award</span>
       </span>
     `;
 
     wrap.innerHTML = `
-      <svg viewBox="0 0 824 ${svgH}" role="img" aria-label="Interactive timeline of publications across research topics from 2016 to 2026">
+      <svg viewBox="0 0 824 ${svgH}" role="img" aria-label="Research arc timeline of publications from 2016 to 2026">
         ${grid}
         ${rowMarkup}
       </svg>
@@ -198,14 +238,13 @@ ${venueLine}
 
     wrap.querySelectorAll(".tl-dot").forEach((dot) => {
       dot.addEventListener("mouseenter", () => {
-        dot.setAttribute("r", "5.5");
+        dot.setAttribute("r", "5.6");
         if (readout) {
           readout.innerHTML = `<span class="tl-readout-title">${dot.dataset.title}</span><span>${dot.dataset.meta}</span>`;
         }
       });
       dot.addEventListener("mouseleave", () => {
-        const isAward = dot.getAttribute("fill") === "#9a541e";
-        dot.setAttribute("r", isAward ? "4.3" : "3.8");
+        dot.setAttribute("r", dot.dataset.r || "3.6");
         if (readout) readout.innerHTML = defaultReadout;
       });
       dot.addEventListener("click", () => {
