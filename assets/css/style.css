@@ -387,7 +387,8 @@ h1, h2, h3, .hero-role, .page-subtitle {
 
 .featured-hook a,
 .earlier-note a,
-.pub-tldr a {
+.pub-tldr a,
+.demo-desc a {
   text-decoration: underline;
   text-decoration-color: var(--border-strong);
   text-underline-offset: 3px;
@@ -395,7 +396,8 @@ h1, h2, h3, .hero-role, .page-subtitle {
 
 .featured-hook a:hover,
 .earlier-note a:hover,
-.pub-tldr a:hover {
+.pub-tldr a:hover,
+.demo-desc a:hover {
   text-decoration-color: var(--accent);
 }
 
