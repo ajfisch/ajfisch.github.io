@@ -132,7 +132,7 @@
           Full model evaluations are often expensive (whether from human grading, long reasoning rollouts, or agentic tool calls), so running only <span class="math">n</span> of them leaves wide confidence intervals. Cheap proxies (an autorater, a smaller model, or scores imputed from past runs of other models) can cover thousands of prompts cheaply, giving a tight interval that may be biased. Prediction-powered inference (<a href="https://arxiv.org/abs/2301.09633" target="_blank" rel="noopener">Angelopoulos et al., 2023</a>), closely related to the method of control variates (<a href="https://onlinelibrary.wiley.com/doi/book/10.1002/9780470316726" target="_blank" rel="noopener">Ripley, 1987</a>), combines both by using the <span class="math">n</span> paired full evaluations to estimate and subtract the proxy's bias. That keeps the interval valid without trusting the proxy, while shrinking its width whenever the proxy correlates (<span class="math">r</span>) with the true scores. We build on this for model evaluation by stratifying prompts when proxy accuracy varies (<a href="publications.html#paper-fisch2024stratified">Stratified PPI</a>), extending to Bayesian hybrid estimators (<a href="publications.html#paper-hofer2024bayesianppi">Bayesian PPI</a>), actively selecting which prompts to evaluate (<a href="publications.html#paper-angelopoulos2025active">Cost-Optimal Active Evaluation</a>), allocating budget across multiple proxies (<a href="publications.html#paper-cowenbreen2026multippi">MultiPPI</a>), and imputing proxy scores from historical model runs via matrix completion (<a href="publications.html#paper-fisch2026collabeval">CollabEval</a>).
         </p>
         <p class="demo-desc">
-          The toy plot below compares 95% confidence intervals around a simulated 72% accuracy with a +9%-biased proxy across two prompt strata (easy vs. hard, where the proxy is noisier). Drag <span class="math">n</span> and <span class="math">r</span> to see how standard PPI narrows the unbiased interval, and how Stratified PPI tightens it further by shifting more of the <span class="math">n</span> full evaluations to the harder stratum where the proxy is less reliable.
+          The toy plot below shows vanilla PPI for LLM evaluation, comparing 95% confidence intervals around a simulated 72% accuracy with a +9%-biased proxy. Drag <span class="math">n</span> and <span class="math">r</span> to see how a better-correlated proxy lets PPI match the precision of many more full evaluations for the same budget, while staying unbiased even when the proxy is off (and falling back to standard evaluation when <span class="math">r</span> = 0).
         </p>
         <div class="demo-controls">
           <div class="demo-control-group">
@@ -141,20 +141,19 @@
             <span id="ppi-n-val" class="demo-val">100</span>
           </div>
           <div class="demo-control-group">
-            <label for="ppi-r">Avg. proxy correlation (<span class="math">r</span>):</label>
+            <label for="ppi-r">Proxy correlation (<span class="math">r</span>):</label>
             <input id="ppi-r" type="range" min="0.00" max="0.95" step="0.05" value="0.80" />
             <span id="ppi-r-val" class="demo-val">0.80</span>
           </div>
         </div>
         <div class="market-stage">
           <div class="stage-prompt" id="ppi-stage-prompt"><span class="stage-label">Task:</span> Estimate accuracy on 2,000 prompts (100 full evaluations + 2,000 proxy predictions, +9% bias)</div>
-          <svg id="ppi-svg" viewBox="0 0 600 232" role="img" aria-label="Comparison of 95% confidence intervals for proxy-only (biased), full-evaluations-only (wide), standard PPI, and Stratified PPI"></svg>
+          <svg id="ppi-svg" viewBox="0 0 600 198" role="img" aria-label="Comparison of 95% confidence intervals for proxy-only (biased), full-evaluations-only (wide), and prediction-powered evaluation (unbiased and narrow)"></svg>
         </div>
         <div class="demo-metrics">
-          <span class="demo-metric">Full evals only: <strong id="ppi-ci-classical">±8.8%</strong></span>
-          <span class="demo-metric">PPI: <strong id="ppi-ci-hybrid">±5.5%</strong></span>
-          <span class="demo-metric">Stratified PPI: <strong id="ppi-ci-strat">±4.6%</strong></span>
-          <span class="demo-metric">Gain: <strong id="ppi-reduction">48% narrower</strong></span>
+          <span class="demo-metric">Full evals only (95% CI): <strong id="ppi-ci-classical">±8.8%</strong></span>
+          <span class="demo-metric">PPI (95% CI): <strong id="ppi-ci-hybrid">±5.5%</strong></span>
+          <span class="demo-metric">Gain: <strong id="ppi-reduction">38% narrower</strong></span>
         </div>
         <p class="demo-papers">
           Papers: <a href="publications.html#paper-fisch2024stratified">Stratified PPI</a> · <a href="publications.html#paper-hofer2024bayesianppi">Bayesian PPI</a> · <a href="publications.html#paper-angelopoulos2025active">Cost-Optimal Active Evaluation</a> · <a href="publications.html#paper-cowenbreen2026multippi">MultiPPI</a> · <a href="publications.html#paper-fisch2026collabeval">CollabEval</a>
@@ -202,7 +201,7 @@
     </div>
   </footer>
 
-  <script src="assets/js/demos.js?v=59"></script>
+  <script src="assets/js/demos.js?v=60"></script>
   <script src="assets/js/main.js?v=52"></script>
 </body>
 </html>
