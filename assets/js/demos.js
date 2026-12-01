@@ -808,7 +808,7 @@
   }
 
   /* ============================================================
-     Demo 4: Prediction-Powered Evaluation (Autorater vs Classical vs PPI++)
+     Demo 4: Prediction-Powered Evaluation (Proxy vs Full vs PPI vs Stratified PPI)
      ============================================================ */
   function initPPIDemo() {
     const svg = document.getElementById("ppi-svg");
@@ -819,6 +819,7 @@
     const promptEl = document.getElementById("ppi-stage-prompt");
     const mClassical = document.getElementById("ppi-ci-classical");
     const mHybrid = document.getElementById("ppi-ci-hybrid");
+    const mStrat = document.getElementById("ppi-ci-strat");
     const mReduction = document.getElementById("ppi-reduction");
     if (!svg) return;
 
@@ -840,20 +841,34 @@
         (sigmaY * sigmaY / n) * (1 - (N / (n + N)) * r * r)
       );
 
+      // Two equal-weight strata (easy vs. hard) where proxy reliability differs:
+      // Easy stratum has higher correlation r1, hard stratum has lower correlation r2.
+      // Stratified PPI allocates full evaluations via Neyman allocation n_k ∝ sigma_k.
+      const r1 = Math.min(0.985, r > 0 ? r + 0.16 * (1 - r * 0.25) : 0);
+      const r2 = Math.max(0, r > 0 ? r - 0.26 * r : 0);
+      const s1 = sigmaY * Math.sqrt(1 - r1 * r1);
+      const s2 = sigmaY * Math.sqrt(1 - r2 * r2);
+      const unlabVar = (sigmaY * sigmaY * r * r) / (n + N);
+      const stratVar = Math.pow(0.5 * s1 + 0.5 * s2, 2) / n + unlabVar;
+      const seStrat = Math.min(seHybrid, Math.sqrt(stratVar));
+      const hardShare = s1 + s2 > 0 ? Math.round((s2 / (s1 + s2)) * 100) : 50;
+
       const ciAuto = 1.96 * seAuto;
       const ciClassical = 1.96 * seClassical;
       const ciHybrid = 1.96 * seHybrid;
-      const reduction = (1 - ciHybrid / ciClassical) * 100;
-      const effN = Math.round(n * Math.pow(seClassical / seHybrid, 2));
+      const ciStrat = 1.96 * seStrat;
+      const reduction = (1 - ciStrat / ciClassical) * 100;
+      const effN = Math.round(n * Math.pow(seClassical / seStrat, 2));
 
       if (promptEl) {
         promptEl.innerHTML = `<span class="stage-label">Task:</span> Estimate accuracy on 2,000 prompts (${n} full evaluations + 2,000 proxy predictions, +9% bias)`;
       }
       mClassical.textContent = `±${(ciClassical * 100).toFixed(1)}%`;
       mHybrid.textContent = `±${(ciHybrid * 100).toFixed(1)}%`;
+      if (mStrat) mStrat.textContent = `±${(ciStrat * 100).toFixed(1)}%`;
       mReduction.textContent =
         reduction > 0.5
-          ? `${reduction.toFixed(0)}% narrower (~${effN.toLocaleString()} effective evaluations)`
+          ? `${reduction.toFixed(0)}% narrower (~${effN.toLocaleString()} effective evals)`
           : "0% (reduces to full evals only when r = 0)";
 
       const vMin = 0.45, vMax = 0.95;
@@ -873,8 +888,12 @@
       const hHi = toX(Math.min(vMax, trueTheta + ciHybrid));
       const hMid = toX(trueTheta);
 
+      const sLo = toX(Math.max(vMin, trueTheta - ciStrat));
+      const sHi = toX(Math.min(vMax, trueTheta + ciStrat));
+      const sMid = toX(trueTheta);
+
       function bellPath(mu, se, baseY) {
-        const height = Math.min(34, Math.max(10, 0.9 / se));
+        const height = Math.min(30, Math.max(9, 0.82 / se));
         const pts = [];
         const steps = 80;
         for (let i = 0; i <= steps; i++) {
@@ -886,46 +905,55 @@
         return `${pts.join(" ")} L ${xMax} ${baseY} L ${xMin} ${baseY} Z`;
       }
 
-      const autoBell = bellPath(autoTheta, seAuto, 54);
-      const classicalBell = bellPath(trueTheta, seClassical, 108);
-      const hybridBell = bellPath(trueTheta, seHybrid, 162);
+      const autoBell = bellPath(autoTheta, seAuto, 50);
+      const classicalBell = bellPath(trueTheta, seClassical, 98);
+      const hybridBell = bellPath(trueTheta, seHybrid, 146);
+      const stratBell = bellPath(trueTheta, seStrat, 194);
 
       const ticks = [0.5, 0.6, 0.7, 0.8, 0.9];
 
       svg.innerHTML = `
-        <line x1="${trueX}" y1="18" x2="${trueX}" y2="174" stroke="#5c6675" stroke-dasharray="4 4" stroke-width="1.2" />
+        <line x1="${trueX}" y1="18" x2="${trueX}" y2="210" stroke="#5c6675" stroke-dasharray="4 4" stroke-width="1.2" />
         <text x="${trueX}" y="12" text-anchor="middle" fill="#3b4452" font-size="10.5" font-weight="600" font-family="var(--font-sans)">True accuracy (72%)</text>
 
         <path d="${autoBell}" fill="#a15c24" fill-opacity="0.14" stroke="#a15c24" stroke-opacity="0.55" stroke-width="1" />
-        <text x="10" y="50" fill="#854a1b" font-size="11.5" font-family="var(--font-sans)" font-weight="600">Proxy only</text>
-        <text x="10" y="63" fill="#a15c24" font-size="9.5" font-family="var(--font-sans)">tight, but biased (+9%)</text>
-        <line x1="${aLo}" y1="54" x2="${aHi}" y2="54" stroke="#a15c24" stroke-width="4" stroke-linecap="round" opacity="0.6" />
-        <line x1="${aLo}" y1="47" x2="${aLo}" y2="61" stroke="#a15c24" stroke-width="2" />
-        <line x1="${aHi}" y1="47" x2="${aHi}" y2="61" stroke="#a15c24" stroke-width="2" />
-        <circle cx="${aMid}" cy="54" r="4.5" fill="#854a1b" />
+        <text x="10" y="46" fill="#854a1b" font-size="11.5" font-family="var(--font-sans)" font-weight="600">Proxy only</text>
+        <text x="10" y="59" fill="#a15c24" font-size="9.5" font-family="var(--font-sans)">tight, but biased (+9%)</text>
+        <line x1="${aLo}" y1="50" x2="${aHi}" y2="50" stroke="#a15c24" stroke-width="4" stroke-linecap="round" opacity="0.6" />
+        <line x1="${aLo}" y1="43" x2="${aLo}" y2="57" stroke="#a15c24" stroke-width="2" />
+        <line x1="${aHi}" y1="43" x2="${aHi}" y2="57" stroke="#a15c24" stroke-width="2" />
+        <circle cx="${aMid}" cy="50" r="4.5" fill="#854a1b" />
 
         <path d="${classicalBell}" fill="#64748b" fill-opacity="0.14" stroke="#64748b" stroke-opacity="0.45" stroke-width="1" />
-        <text x="10" y="104" fill="#3b4452" font-size="11.5" font-family="var(--font-sans)" font-weight="600">Full evals only</text>
-        <text x="10" y="117" fill="#687382" font-size="9.5" font-family="var(--font-sans)">unbiased, wide CI</text>
-        <line x1="${cLo}" y1="108" x2="${cHi}" y2="108" stroke="#64748b" stroke-width="4" stroke-linecap="round" opacity="0.6" />
-        <line x1="${cLo}" y1="101" x2="${cLo}" y2="115" stroke="#475569" stroke-width="2" />
-        <line x1="${cHi}" y1="101" x2="${cHi}" y2="115" stroke="#475569" stroke-width="2" />
-        <circle cx="${cMid}" cy="108" r="4.5" fill="#3b4452" />
+        <text x="10" y="94" fill="#3b4452" font-size="11.5" font-family="var(--font-sans)" font-weight="600">Full evals only</text>
+        <text x="10" y="107" fill="#687382" font-size="9.5" font-family="var(--font-sans)">unbiased, wide CI</text>
+        <line x1="${cLo}" y1="98" x2="${cHi}" y2="98" stroke="#64748b" stroke-width="4" stroke-linecap="round" opacity="0.6" />
+        <line x1="${cLo}" y1="91" x2="${cLo}" y2="105" stroke="#475569" stroke-width="2" />
+        <line x1="${cHi}" y1="91" x2="${cHi}" y2="105" stroke="#475569" stroke-width="2" />
+        <circle cx="${cMid}" cy="98" r="4.5" fill="#3b4452" />
 
-        <path d="${hybridBell}" fill="#2c5282" fill-opacity="0.16" stroke="#2c5282" stroke-opacity="0.6" stroke-width="1.1" />
-        <text x="10" y="158" fill="#1b2a3d" font-size="11.5" font-family="var(--font-sans)" font-weight="600">Full evals + proxy</text>
-        <text x="10" y="171" fill="#2c5282" font-size="9.5" font-family="var(--font-sans)">PPI: unbiased &amp; tighter</text>
-        <line x1="${hLo}" y1="162" x2="${hHi}" y2="162" stroke="#2c5282" stroke-width="4.5" stroke-linecap="round" opacity="0.55" />
-        <line x1="${hLo}" y1="154" x2="${hLo}" y2="170" stroke="#2c5282" stroke-width="2.2" />
-        <line x1="${hHi}" y1="154" x2="${hHi}" y2="170" stroke="#2c5282" stroke-width="2.2" />
-        <circle cx="${hMid}" cy="162" r="5" fill="#1b2a3d" />
+        <path d="${hybridBell}" fill="#2c5282" fill-opacity="0.15" stroke="#2c5282" stroke-opacity="0.58" stroke-width="1.1" />
+        <text x="10" y="142" fill="#1b2a3d" font-size="11.5" font-family="var(--font-sans)" font-weight="600">Standard PPI</text>
+        <text x="10" y="155" fill="#2c5282" font-size="9.5" font-family="var(--font-sans)">unbiased &amp; tighter</text>
+        <line x1="${hLo}" y1="146" x2="${hHi}" y2="146" stroke="#2c5282" stroke-width="4" stroke-linecap="round" opacity="0.55" />
+        <line x1="${hLo}" y1="139" x2="${hLo}" y2="153" stroke="#2c5282" stroke-width="2" />
+        <line x1="${hHi}" y1="139" x2="${hHi}" y2="153" stroke="#2c5282" stroke-width="2" />
+        <circle cx="${hMid}" cy="146" r="4.5" fill="#1b2a3d" />
 
-        <line x1="${xMin}" y1="176" x2="${xMax}" y2="176" stroke="#cfd6e0" stroke-width="1.2" />
+        <path d="${stratBell}" fill="#2f6f5e" fill-opacity="0.16" stroke="#2f6f5e" stroke-opacity="0.65" stroke-width="1.1" />
+        <text x="10" y="190" fill="#25594b" font-size="11.5" font-family="var(--font-sans)" font-weight="600">Stratified PPI</text>
+        <text x="10" y="203" fill="#2f6f5e" font-size="9.5" font-family="var(--font-sans)">${hardShare}% of n on harder stratum</text>
+        <line x1="${sLo}" y1="194" x2="${sHi}" y2="194" stroke="#2f6f5e" stroke-width="4.5" stroke-linecap="round" opacity="0.58" />
+        <line x1="${sLo}" y1="186" x2="${sLo}" y2="202" stroke="#2f6f5e" stroke-width="2.2" />
+        <line x1="${sHi}" y1="186" x2="${sHi}" y2="202" stroke="#2f6f5e" stroke-width="2.2" />
+        <circle cx="${sMid}" cy="194" r="5" fill="#25594b" />
+
+        <line x1="${xMin}" y1="212" x2="${xMax}" y2="212" stroke="#cfd6e0" stroke-width="1.2" />
         ${ticks
           .map(
             (t) => `
-          <line x1="${toX(t)}" y1="176" x2="${toX(t)}" y2="181" stroke="#94a3b8" stroke-width="1.2" />
-          <text x="${toX(t)}" y="194" text-anchor="middle" fill="#5c6675" font-size="10.5" font-weight="500" font-family="var(--font-sans)">${Math.round(t * 100)}%</text>
+          <line x1="${toX(t)}" y1="212" x2="${toX(t)}" y2="217" stroke="#94a3b8" stroke-width="1.2" />
+          <text x="${toX(t)}" y="229" text-anchor="middle" fill="#5c6675" font-size="10.5" font-weight="500" font-family="var(--font-sans)">${Math.round(t * 100)}%</text>
         `
           )
           .join("")}
