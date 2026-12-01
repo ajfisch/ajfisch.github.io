@@ -1,16 +1,16 @@
 /* Adam Fisch — personal academic website */
 
 :root {
-  --bg: #f8f9fb;
+  --bg: #fcfbf8;
   --bg-elevated: #ffffff;
   --bg-card: #ffffff;
-  --bg-subtle: #eff2f6;
+  --bg-subtle: #f4f1ea;
   --bg-nav: #1b2a3d;
   --text: #181c22;
   --text-secondary: #404854;
   --text-muted: #687382;
-  --border: rgba(24, 28, 34, 0.1);
-  --border-strong: rgba(24, 28, 34, 0.2);
+  --border: rgba(34, 30, 24, 0.1);
+  --border-strong: rgba(34, 30, 24, 0.2);
   --accent: #24518c;
   --accent-deep: #1b3a63;
   --accent-soft: rgba(36, 81, 140, 0.075);
@@ -686,7 +686,7 @@ h1, h2, h3, .hero-role, .page-subtitle {
 }
 
 .market-stage {
-  background-color: #fafbfd;
+  background-color: #faf8f4;
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 16px 16px 14px;
