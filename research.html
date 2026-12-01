@@ -161,7 +161,7 @@
       <article class="chalk-shell" id="demo-crc">
         <h2 class="demo-card-title">Conformal Risk Control</h2>
         <p class="demo-desc">
-          Conformal risk control generalizes conformal prediction from binary coverage to any loss that decreases as a threshold <span class="math">&lambda;</span> gets stricter—such as filtering low-confidence claims from an LLM response to bound its hallucination rate. Given a target risk <span class="math">&alpha;</span>, we calibrate <span class="math">&lambda;</span> on held-out data so that the expected error stays at or below <span class="math">&alpha;</span> on new prompts, trading off completeness for reliability.
+          Conformal risk control generalizes conformal prediction from binary coverage to any loss that decreases as a threshold <span class="math">&lambda;</span> gets stricter—such as filtering low-confidence claims from an LLM response to bound its hallucination rate. Given a target risk <span class="math">&alpha;</span>, we calibrate <span class="math">&lambda;</span> on held-out data so that the expected error stays at or below <span class="math">&alpha;</span> on new prompts, trading off completeness for reliability. Below, each generated claim is tagged with a confidence score on the left; adjusting <span class="math">&alpha;</span> shifts the calibrated cutoff <span class="math">&lambda;</span> and drops any claim below it, illustrating how stricter tolerances catch hallucinations (at the cost of occasionally filtering a lower-confidence factual claim) while looser tolerances keep more claims at higher error risk.
         </p>
         <div class="demo-controls">
           <div class="demo-control-group">
