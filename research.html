@@ -27,7 +27,7 @@
   <main class="container">
     <section class="page-intro">
       <h1 class="page-title">Demos</h1>
-      <p class="page-subtitle">Stylized toy illustrations of a few core ideas from my work. See the <a href="publications.html">papers</a> for full details and real experiments.</p>
+      <p class="page-subtitle">Stylized toy illustrations of a few core ideas related to my work. See the <a href="publications.html">papers</a> for full details and real experiments.</p>
       <nav class="demo-index" aria-label="Demos on this page">
         <span class="demo-index-label">Jump to</span>
         <a href="#demo-pandora">Routing</a>
@@ -131,10 +131,10 @@
       <article class="chalk-shell" id="demo-reward-hacking">
         <h2 class="demo-card-title">Mitigating Reward Hacking</h2>
         <p class="demo-desc">
-          Aligning a language model against a learned reward or preference model invites overoptimization. Because the proxy model is trained on a fixed preference dataset, it becomes unreliable outside the training support as policy optimization increases the KL divergence from the reference policy <span class="math">&pi;</span><sub>ref</sub>, letting the policy score high on proxy errors while true quality collapses. A natural fix is to aggregate an ensemble of reward models, which in <a href="https://arxiv.org/abs/2312.09244" target="_blank" rel="noopener">Eisenstein et al. (2024)</a> we show mitigates variance-driven hacking when members differ across pretraining seeds, yet still fails when all models share systematic blind spots. To guard against out-of-support extrapolation more directly, in <a href="https://arxiv.org/abs/2405.19316" target="_blank" rel="noopener">Fisch et al. (2025)</a> we distill a plausible family of reward models under a pessimistic objective, and in <a href="https://arxiv.org/abs/2503.06810" target="_blank" rel="noopener">Gupta et al. (2025)</a> we formulate pessimistic policy optimization as a minimax game against an adversarial preference model inside a data-consistent set.
+          Aligning a language model against a learned reward or preference model invites overoptimization. Because the proxy model is trained on a fixed preference dataset, it becomes unreliable outside the training support as policy optimization increases the KL divergence from the reference policy <span class="math">&pi;</span><sub>ref</sub>, letting the policy score high on proxy errors while true quality collapses. A natural fix is to aggregate an ensemble of reward models, which in <a href="https://arxiv.org/abs/2312.09244" target="_blank" rel="noopener">Eisenstein et al. (2024)</a> we show mitigates variance-driven hacking when members differ across pretraining seeds, yet still fails when all models share systematic blind spots. In the offline setting, where DPO can overfit finite preference data into degenerate policies, in <a href="https://arxiv.org/abs/2405.19316" target="_blank" rel="noopener">Fisch et al. (2025)</a> we distill a plausible family of reward models under a pessimistic objective, and for online RLHF in <a href="https://arxiv.org/abs/2503.06810" target="_blank" rel="noopener">Gupta et al. (2025)</a> we formulate pessimistic policy optimization as a minimax game against an adversarial preference model inside a data-consistent set.
         </p>
         <p class="demo-desc">
-          In the stylized Goodhart plot below, drag the KL divergence slider to see the single reward model's proxy score keep climbing while its true gold reward peaks and falls. Increasing the shared bias slider pushes ensemble members to herd on correlated errors so the ensemble degrades too, while pessimistic optimization avoids high-uncertainty regions and holds its true reward steady.
+          In the toy plot below, drag the KL divergence slider to see the single reward model's proxy score keep climbing while its true gold reward peaks and falls. Increasing the shared bias slider pushes models to share correlated errors so both the ensemble and pessimistic optimization lose ground, though pessimism still avoids the worst out-of-support collapse by refusing to exploit regions where data-consistent models disagree.
         </p>
         <div class="demo-controls rh-controls">
           <div class="demo-control-group">
@@ -245,7 +245,7 @@
     </div>
   </footer>
 
-  <script src="assets/js/demos.js?v=62"></script>
+  <script src="assets/js/demos.js?v=63"></script>
   <script src="assets/js/main.js?v=52"></script>
 </body>
 </html>

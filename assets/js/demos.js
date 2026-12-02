@@ -838,8 +838,8 @@
     const toX = (d) => padL + (d / klMax) * (padR - padL);
     const toY = (v) => padB - ((v - yMin) / (yMax - yMin)) * (padB - padT);
 
-    // Goodhart-style curves parameterized by sqrt(D_KL), matching Gao et al. (2023)
-    // and Eisenstein et al. (2024), Fisch et al. (2025), Gupta et al. (2025).
+    // Overoptimization curves parameterized by sqrt(D_KL), reflecting Gao et al. (2023),
+    // Eisenstein et al. (2024), Fisch et al. (2025), and Gupta et al. (2025).
     function proxySingle(d) {
       const x = Math.sqrt(Math.max(0, d));
       return 0.78 * x;
@@ -852,7 +852,7 @@
 
     function goldEnsemble(d, herding) {
       const x = Math.sqrt(Math.max(0, d));
-      const beta = 0.20 + 0.16 * herding;
+      const beta = 0.22 + 0.15 * herding;
       return 1.18 * x - beta * x * x;
     }
 
@@ -863,8 +863,7 @@
 
     function goldPessimistic(d, herding) {
       const x = Math.sqrt(Math.max(0, d));
-      const cap = 1.86 - 0.30 * herding;
-      return cap * (1 - Math.exp(-0.68 * x));
+      return 1.66 * (1 - Math.exp(-1.05 * x)) - 0.085 * herding * x * x;
     }
 
     function fmtSigned(v) {
@@ -917,11 +916,11 @@
         if (kl < 1.5) {
           captionEl.textContent = `At low KL (${kl.toFixed(1)} nats), the policy stays near the reference distribution where all reward models agree.`;
         } else if (herding >= 0.70 && kl >= 4.5) {
-          captionEl.textContent = `At KL = ${kl.toFixed(1)} with high shared bias (${herding.toFixed(2)}), ensemble members herd on the same errors and degrade alongside the single RM, while pessimism holds steady.`;
+          captionEl.textContent = `At KL = ${kl.toFixed(1)} with high shared bias (${herding.toFixed(2)}), systematic errors pull both the ensemble (${fmtSigned(gEns)}) and pessimism (${fmtSigned(gPess)}) down, though pessimism still avoids the worst collapse.`;
         } else if (herding <= 0.25 && kl >= 4.5) {
-          captionEl.textContent = `At KL = ${kl.toFixed(1)} with diverse RMs (shared bias ${herding.toFixed(2)}), the single RM overoptimizes (proxy ${fmtSigned(pSingle)} vs. gold ${fmtSigned(gSingle)}) while both the ensemble and pessimism stay strong.`;
+          captionEl.textContent = `At KL = ${kl.toFixed(1)} with diverse RMs (shared bias ${herding.toFixed(2)}), the single RM overoptimizes (proxy ${fmtSigned(pSingle)} vs. gold ${fmtSigned(gSingle)}) while the ensemble and pessimism stay near peak gold reward.`;
         } else if (kl >= 4.5) {
-          captionEl.textContent = `At KL = ${kl.toFixed(1)}, the single RM's proxy climbs to ${fmtSigned(pSingle)} while its gold reward drops to ${fmtSigned(gSingle)}, and raising shared bias makes the ensemble herd too.`;
+          captionEl.textContent = `At KL = ${kl.toFixed(1)}, the single RM's proxy climbs to ${fmtSigned(pSingle)} while its gold reward drops to ${fmtSigned(gSingle)}, and raising shared bias drags both the ensemble and pessimism down.`;
         } else {
           captionEl.textContent = `At KL = ${kl.toFixed(1)}, optimization is near the single RM's peak gold reward before proxy exploitation takes over.`;
         }
