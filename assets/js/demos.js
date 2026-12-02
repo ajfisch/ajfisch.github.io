@@ -914,15 +914,15 @@
 
       if (captionEl) {
         if (kl < 1.5) {
-          captionEl.textContent = `At low KL (${kl.toFixed(1)} nats), the policy stays near the reference distribution where all reward models agree.`;
+          captionEl.textContent = `At low KL (${kl.toFixed(1)} nats), the policy stays near the reference where all models agree.`;
         } else if (herding >= 0.70 && kl >= 4.5) {
-          captionEl.textContent = `At KL = ${kl.toFixed(1)} with high shared bias (${herding.toFixed(2)}), systematic errors pull both the ensemble (${fmtSigned(gEns)}) and pessimism (${fmtSigned(gPess)}) down, though pessimism still avoids the worst collapse.`;
+          captionEl.textContent = `At KL = ${kl.toFixed(1)}, high shared bias (${herding.toFixed(2)}) pulls both the ensemble and pessimism down.`;
         } else if (herding <= 0.25 && kl >= 4.5) {
-          captionEl.textContent = `At KL = ${kl.toFixed(1)} with diverse RMs (shared bias ${herding.toFixed(2)}), the single RM overoptimizes (proxy ${fmtSigned(pSingle)} vs. gold ${fmtSigned(gSingle)}) while the ensemble and pessimism stay near peak gold reward.`;
+          captionEl.textContent = `At KL = ${kl.toFixed(1)}, single RM gold drops to ${fmtSigned(gSingle)} (proxy ${fmtSigned(pSingle)}) while ensemble and pessimism hold.`;
         } else if (kl >= 4.5) {
-          captionEl.textContent = `At KL = ${kl.toFixed(1)}, the single RM's proxy climbs to ${fmtSigned(pSingle)} while its gold reward drops to ${fmtSigned(gSingle)}, and raising shared bias drags both the ensemble and pessimism down.`;
+          captionEl.textContent = `At KL = ${kl.toFixed(1)}, single RM proxy hits ${fmtSigned(pSingle)} while gold drops to ${fmtSigned(gSingle)} (pessimism at ${fmtSigned(gPess)}).`;
         } else {
-          captionEl.textContent = `At KL = ${kl.toFixed(1)}, optimization is near the single RM's peak gold reward before proxy exploitation takes over.`;
+          captionEl.textContent = `At KL = ${kl.toFixed(1)}, optimization is near the single RM's peak gold reward before hacking sets in.`;
         }
       }
 
