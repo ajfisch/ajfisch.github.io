@@ -955,6 +955,27 @@ h1, h2, h3, .hero-role, .page-subtitle {
   margin-bottom: 26px;
 }
 
+.pub-poster-figure {
+  margin: 44px auto 0;
+  max-width: 480px;
+  text-align: center;
+}
+
+.pub-poster-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 10px rgba(17, 20, 24, 0.04);
+}
+
+.pub-poster-figure figcaption {
+  margin-top: 10px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
 .pub-search-row {
   display: flex;
   gap: 10px;
