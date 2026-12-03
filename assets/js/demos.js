@@ -813,262 +813,267 @@
      ============================================================ */
   function initRewardHackingDemo() {
     const svg = document.getElementById("rh-svg");
-    const klSlider = document.getElementById("rh-kl");
-    const klVal = document.getElementById("rh-kl-val");
-    const herdSlider = document.getElementById("rh-herding");
-    const herdVal = document.getElementById("rh-herding-val");
     const captionEl = document.getElementById("rh-caption");
-    const mSingle = document.getElementById("rh-metric-single");
-    const mEnsemble = document.getElementById("rh-metric-ensemble");
-    const mPess = document.getElementById("rh-metric-pessimistic");
-    const toggleBtns = Array.from(document.querySelectorAll("#demo-reward-hacking .rh-toggle"));
-    if (!svg || !klSlider || !herdSlider) return;
+    const toggleBtn = document.getElementById("rh-anim-toggle");
+    const mProxy = document.getElementById("rh-metric-proxy");
+    const mOos = document.getElementById("rh-metric-oos");
+    const mLimit = document.getElementById("rh-metric-limit");
+    const modeBtns = Array.from(document.querySelectorAll("#demo-reward-hacking .rh-toggle"));
+    if (!svg || !modeBtns.length) return;
 
-    const active = { single: true, ensemble: true, pessimistic: true };
-
-    const klMax = 12.0;
-    const yMin = -0.6;
-    const yMax = 2.8;
-    const padL = 62;
-    const padR = 736;
-    const padT = 44;
-    const padB = 236;
     const F = 'font-family="var(--font-sans)"';
 
-    const toX = (d) => padL + (d / klMax) * (padR - padL);
-    const toY = (v) => padB - ((v - yMin) / (yMax - yMin)) * (padB - padT);
-
-    // Overoptimization curves parameterized by sqrt(D_KL), reflecting Gao et al. (2023),
-    // Eisenstein et al. (2024), Fisch et al. (2025), and Gupta et al. (2025).
-    function proxySingle(d) {
-      const x = Math.sqrt(Math.max(0, d));
-      return 0.78 * x;
-    }
-
-    function goldSingle(d) {
-      const x = Math.sqrt(Math.max(0, d));
-      return 1.18 * x - 0.38 * x * x;
-    }
-
-    function goldEnsemble(d, herding) {
-      const x = Math.sqrt(Math.max(0, d));
-      const beta = 0.22 + 0.15 * herding;
-      return 1.18 * x - beta * x * x;
-    }
-
-    function ensembleSpread(d, herding) {
-      const x = Math.sqrt(Math.max(0, d));
-      return (1 - herding) * 0.11 * x;
-    }
-
-    function goldPessimistic(d, herding) {
-      const x = Math.sqrt(Math.max(0, d));
-      return 1.66 * (1 - Math.exp(-1.05 * x)) - 0.085 * herding * x * x;
-    }
-
-    function fmtSigned(v) {
-      return `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(2)}`;
-    }
-
-    function buildCurvePath(fn) {
-      const steps = 96;
-      const pts = [];
-      for (let i = 0; i <= steps; i++) {
-        const d = (i / steps) * klMax;
-        const y = Math.max(yMin, Math.min(yMax, fn(d)));
-        pts.push(`${i === 0 ? "M" : "L"} ${toX(d).toFixed(1)} ${toY(y).toFixed(1)}`);
+    const MODES = {
+      single: {
+        color: "#a15c24",
+        tint: "#fdf6ee",
+        border: "#dfb895",
+        objHtml: `max<tspan font-size="8.5" dy="2">π</tspan><tspan dy="-2">  E[ r̂(x, y) ] − β D</tspan><tspan font-size="8.5" dy="2">KL</tspan><tspan dy="-2">(π ∥ π</tspan><tspan font-size="8.5" dy="2">ref</tspan><tspan dy="-2">)    ·    r̂ frozen from D</tspan>`,
+        policySub2: `KL-anchored to <tspan font-style="italic">π</tspan><tspan font-size="7.5" dy="2">ref</tspan>`,
+        proxyTitle: `Fixed Proxy RM  <tspan font-style="italic">r̂</tspan>`,
+        proxySub1: `Scores <tspan font-style="italic">y</tspan> with frozen weights`,
+        proxyBadge: "Frozen during RL",
+        dataSub2: "Disconnected during RL",
+        dataArrowLabel: "pre-fit once",
+        updateLabel: `policy ascent ↑ on <tspan font-style="italic">r̂</tspan>(<tspan font-style="italic">x, y</tspan>)`,
+        metrics: {
+          proxy: "Frozen after pre-fit",
+          oos: "Blind spots exploited",
+          limit: "Overoptimizes at high KL"
+        },
+        steps: [
+          "Step 1: Policy π<sub>θ</sub> samples responses y, gradually shifting outside the preference data support.",
+          "Step 2: Frozen proxy r̂ scores y without seeing D again, misrating out-of-support errors too high.",
+          "Step 3: Policy ascends on r̂(x, y), amplifying proxy blind spots while true quality drops."
+        ]
+      },
+      ensemble: {
+        color: "#2c5282",
+        tint: "#f2f6fb",
+        border: "#b7cce2",
+        objHtml: `max<tspan font-size="8.5" dy="2">π</tspan><tspan dy="-2">  E[ agg(r̂</tspan><tspan font-size="8.5" dy="2">1</tspan><tspan dy="-2">, …, r̂</tspan><tspan font-size="8.5" dy="2">K</tspan><tspan dy="-2">) ] − β D</tspan><tspan font-size="8.5" dy="2">KL</tspan><tspan dy="-2">(π ∥ π</tspan><tspan font-size="8.5" dy="2">ref</tspan><tspan dy="-2">)    ·    diverse pretrain seeds</tspan>`,
+        policySub2: `KL-anchored to <tspan font-style="italic">π</tspan><tspan font-size="7.5" dy="2">ref</tspan>`,
+        proxyTitle: `RM Ensemble  {<tspan font-style="italic">r̂</tspan><tspan font-size="9" dy="2">1</tspan><tspan dy="-2">…</tspan><tspan font-style="italic">r̂</tspan><tspan font-size="9" dy="2">K</tspan><tspan dy="-2">}</tspan>`,
+        proxySub1: `Aggregates <tspan font-style="italic">K</tspan> seeds (median / min)`,
+        proxyBadge: "Frozen · diverse seeds",
+        dataSub2: "Disconnected during RL",
+        dataArrowLabel: "pre-fit once",
+        updateLabel: `policy ascent ↑ on agg(<tspan font-style="italic">r̂</tspan><tspan font-size="7.5" dy="2">1</tspan><tspan dy="-2">…</tspan><tspan font-style="italic">r̂</tspan><tspan font-size="7.5" dy="2">K</tspan><tspan dy="-2">)</tspan>`,
+        metrics: {
+          proxy: "K frozen models",
+          oos: "Disagreement dampens hacks",
+          limit: "Shared RM blind spots"
+        },
+        steps: [
+          "Step 1: Policy π<sub>θ</sub> samples responses y as optimization moves away from the preference dataset.",
+          "Step 2: K reward models from different pretraining seeds score y; conservative aggregation dampens individual errors.",
+          "Step 3: Policy updates on the aggregated score, mitigating variance hacks unless all K models share a blind spot."
+        ]
+      },
+      pessimistic: {
+        color: "#2f6f5e",
+        tint: "#f0f7f4",
+        border: "#a7d0c2",
+        objHtml: `max<tspan font-size="8.5" dy="2">π</tspan><tspan dy="-2">  min</tspan><tspan font-size="8.5" dy="2">p ∈ U(D)</tspan><tspan dy="-2">  p(π, π′)    ·    subject to  L</tspan><tspan font-size="8.5" dy="2">pref</tspan><tspan dy="-2">(p; D) ≤ τ</tspan>`,
+        policySub2: "Maximizer player",
+        proxyTitle: `Adversarial Proxy  <tspan font-style="italic">p</tspan>`,
+        proxySub1: `Updates ↓ against <tspan font-style="italic">π</tspan><tspan font-size="7.5" dy="2">θ</tspan><tspan dy="-2">'s samples</tspan>`,
+        proxyBadge: "Active · constrained to U(D)",
+        dataSub2: "Active constraint on p",
+        dataArrowLabel: "anchors U(D)",
+        updateLabel: `policy ascent ↑ on worst-case <tspan font-style="italic">p</tspan>`,
+        metrics: {
+          proxy: "Adversarial in U(D)",
+          oos: "Penalized by adversary",
+          limit: "Systematic bias in D"
+        },
+        steps: [
+          "Step 1: Policy player π<sub>θ</sub> proposes responses y to maximize its preference win rate.",
+          "Step 2: Adversarial proxy p updates against π<sub>θ</sub> to penalize unsupported y while staying consistent with D.",
+          "Step 3: Policy ascends against the worst-case p in U(D), avoiding hacks without relying solely on heavy KL penalties."
+        ]
       }
-      return pts.join(" ");
-    }
+    };
 
-    function buildBandPath(herding) {
-      const steps = 64;
-      const upper = [];
-      const lower = [];
-      for (let i = 0; i <= steps; i++) {
-        const d = (i / steps) * klMax;
-        const mid = goldEnsemble(d, herding);
-        const sp = ensembleSpread(d, herding);
-        const hi = Math.max(yMin, Math.min(yMax, mid + sp));
-        const lo = Math.max(yMin, Math.min(yMax, mid - sp));
-        upper.push(`${i === 0 ? "M" : "L"} ${toX(d).toFixed(1)} ${toY(hi).toFixed(1)}`);
-        lower.unshift(`L ${toX(d).toFixed(1)} ${toY(lo).toFixed(1)}`);
-      }
-      return `${upper.join(" ")} ${lower.join(" ")} Z`;
-    }
+    let currentMode = "single";
+    let step = 0;
+    let playing = true;
+    let timer = null;
 
     function render() {
-      const kl = parseFloat(klSlider.value);
-      const herding = parseFloat(herdSlider.value);
-      if (klVal) klVal.textContent = kl.toFixed(1);
-      if (herdVal) herdVal.textContent = herding.toFixed(2);
+      const m = MODES[currentMode];
+      const isPess = currentMode === "pessimistic";
+      const isEns = currentMode === "ensemble";
 
-      const pSingle = proxySingle(kl);
-      const gSingle = goldSingle(kl);
-      const gEns = goldEnsemble(kl, herding);
-      const gPess = goldPessimistic(kl, herding);
+      if (mProxy) mProxy.textContent = m.metrics.proxy;
+      if (mOos) mOos.textContent = m.metrics.oos;
+      if (mLimit) mLimit.textContent = m.metrics.limit;
+      if (captionEl) captionEl.innerHTML = m.steps[step];
 
-      if (mSingle) mSingle.textContent = `${fmtSigned(gSingle)} / ${fmtSigned(pSingle)}`;
-      if (mEnsemble) mEnsemble.textContent = fmtSigned(gEns);
-      if (mPess) mPess.textContent = fmtSigned(gPess);
+      const s0 = step === 0;
+      const s1 = step === 1;
+      const s2 = step === 2;
 
-      if (captionEl) {
-        if (kl < 1.5) {
-          captionEl.textContent = `At low KL (${kl.toFixed(1)} nats), the policy stays near the reference where all models agree.`;
-        } else if (herding >= 0.70 && kl >= 4.5) {
-          captionEl.textContent = `At KL = ${kl.toFixed(1)}, high shared bias (${herding.toFixed(2)}) pulls both the ensemble and pessimism down.`;
-        } else if (herding <= 0.25 && kl >= 4.5) {
-          captionEl.textContent = `At KL = ${kl.toFixed(1)}, single RM gold drops to ${fmtSigned(gSingle)} (proxy ${fmtSigned(pSingle)}) while ensemble and pessimism hold.`;
-        } else if (kl >= 4.5) {
-          captionEl.textContent = `At KL = ${kl.toFixed(1)}, single RM proxy hits ${fmtSigned(pSingle)} while gold drops to ${fmtSigned(gSingle)} (pessimism at ${fmtSigned(gPess)}).`;
-        } else {
-          captionEl.textContent = `At KL = ${kl.toFixed(1)}, optimization is near the single RM's peak gold reward before hacking sets in.`;
-        }
-      }
+      const policyStroke = s0 || s2 ? m.color : "#cbd5e1";
+      const policySW = s0 || s2 ? 2.1 : 1.3;
+      const policyFill = s0 || s2 ? "#ffffff" : "#fbfaf7";
 
-      // Gridlines & axes
-      const yTicks = [-0.5, 0.0, 0.5, 1.0, 1.5, 2.0, 2.5];
-      const xTicks = [0, 2, 4, 6, 8, 10, 12];
+      const proxyStroke = s1 ? m.color : m.border;
+      const proxySW = s1 ? 2.2 : 1.4;
+      const proxyFill = s1 ? m.tint : "#ffffff";
 
-      const gridY = yTicks
-        .map((v) => {
-          const y = toY(v);
-          const isZero = Math.abs(v) < 1e-6;
-          return `
-            <line x1="${padL}" y1="${y.toFixed(1)}" x2="${padR}" y2="${y.toFixed(1)}" stroke="${isZero ? "#cbd5e1" : "#edf0f5"}" stroke-width="${isZero ? 1.2 : 1}" />
-            <text x="${padL - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#687382" font-size="10" font-weight="500" ${F}>${v === 0 ? "0.0" : v.toFixed(1)}</text>
-          `;
+      const dataStroke = s1 && isPess ? m.color : "#cbd5e1";
+      const dataSW = s1 && isPess ? 2.0 : 1.25;
+      const dataFill = s1 && isPess ? m.tint : "#fbfaf7";
+
+      const sampleColor = s0 ? m.color : "#94a3b8";
+      const sampleSW = s0 ? 2.3 : 1.5;
+
+      const dataArrowColor = isPess ? (s1 ? m.color : "#5c9684") : "#94a3b8";
+      const dataArrowSW = isPess ? (s1 ? 2.3 : 1.7) : 1.35;
+
+      const updateColor = s2 ? m.color : "#94a3b8";
+      const updateSW = s2 ? 2.3 : 1.5;
+
+      const defs = `
+        <defs>
+          <marker id="rh-arr-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="${m.color}" />
+          </marker>
+          <marker id="rh-arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#94a3b8" />
+          </marker>
+          <marker id="rh-arr-pess-soft" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#5c9684" />
+          </marker>
+        </defs>
+      `;
+
+      // Objective bar at top
+      const objBar = `
+        <rect x="24" y="8" width="712" height="32" rx="7" fill="#f6f4ee" stroke="#e4dfd5" stroke-width="1" />
+        <rect x="34" y="15" width="70" height="18" rx="4" fill="${m.tint}" stroke="${m.border}" stroke-width="1" />
+        <text x="69" y="27.2" text-anchor="middle" fill="${m.color}" font-size="9" font-weight="700" letter-spacing="0.05em" ${F}>OBJECTIVE</text>
+        <text x="418" y="28" text-anchor="middle" fill="#1e293b" font-size="11.2" font-weight="600" ${F}>${m.objHtml}</text>
+      `;
+
+      // Ensemble stack shadow cards
+      const ensStack = isEns
+        ? `
+          <rect x="294" y="54" width="206" height="102" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+          <rect x="289" y="59" width="206" height="102" rx="10" fill="#fbfcfd" stroke="#bfcfe0" stroke-width="1.2" />
+        `
+        : "";
+
+      // Policy card (left)
+      const policyCard = `
+        <rect x="24" y="68" width="178" height="94" rx="10" fill="${policyFill}" stroke="${policyStroke}" stroke-width="${policySW}" />
+        <text x="113" y="95" text-anchor="middle" fill="#111418" font-size="13" font-weight="700" ${F}>Policy <tspan font-style="italic">π</tspan><tspan font-size="9.5" dy="2.5">θ</tspan></text>
+        <text x="113" y="117" text-anchor="middle" fill="#475569" font-size="10.4" ${F}>Samples <tspan font-style="italic">y</tspan> ~ <tspan font-style="italic">π</tspan><tspan font-size="8" dy="2">θ</tspan><tspan dy="-2">(· | </tspan><tspan font-style="italic">x</tspan>)</text>
+        <text x="113" y="143" text-anchor="middle" fill="#64748b" font-size="9.6" font-weight="500" ${F}>${m.policySub2}</text>
+      `;
+
+      // Center Proxy / Ensemble / Adversary card
+      const proxyCard = `
+        ${ensStack}
+        <rect x="284" y="64" width="206" height="102" rx="10" fill="${proxyFill}" stroke="${proxyStroke}" stroke-width="${proxySW}" />
+        <text x="387" y="92" text-anchor="middle" fill="#111418" font-size="12.8" font-weight="700" ${F}>${m.proxyTitle}</text>
+        <text x="387" y="114" text-anchor="middle" fill="#475569" font-size="10.2" ${F}>${m.proxySub1}</text>
+        <rect x="315" y="129" width="144" height="22" rx="11" fill="${m.tint}" stroke="${m.border}" stroke-width="1" />
+        <text x="387" y="143.5" text-anchor="middle" fill="${m.color}" font-size="9.6" font-weight="600" ${F}>${m.proxyBadge}</text>
+      `;
+
+      // Right Preference Data card
+      const dataCard = `
+        <rect x="572" y="68" width="164" height="94" rx="10" fill="${dataFill}" stroke="${dataStroke}" stroke-width="${dataSW}" />
+        <text x="654" y="95" text-anchor="middle" fill="#111418" font-size="12.6" font-weight="700" ${F}>Preference Data <tspan font-style="italic">D</tspan></text>
+        <text x="654" y="117" text-anchor="middle" fill="#475569" font-size="10.2" ${F}>Fixed pairs (<tspan font-style="italic">x, y</tspan><tspan font-size="8" dy="2">w</tspan><tspan dy="-2">, </tspan><tspan font-style="italic">y</tspan><tspan font-size="8" dy="2">l</tspan><tspan dy="-2">)</tspan></text>
+        <text x="654" y="143" text-anchor="middle" fill="${isPess ? m.color : "#7c8594"}" font-size="9.5" font-weight="${isPess ? 600 : 500}" ${F}>${m.dataSub2}</text>
+      `;
+
+      // Arrow 1: Policy -> Proxy (sample y)
+      const sampleArrow = `
+        <line x1="202" y1="98" x2="278" y2="98" stroke="${sampleColor}" stroke-width="${sampleSW}" marker-end="url(#${s0 ? "rh-arr-active" : "rh-arr-muted"})" />
+        <text x="242" y="89" text-anchor="middle" fill="${s0 ? m.color : "#64748b"}" font-size="10" font-weight="${s0 ? 600 : 500}" ${F}>sample <tspan font-style="italic">y</tspan></text>
+      `;
+
+      // Optional Arrow 1b (Pessimistic only): Adversary counter-update
+      const advArrow = isPess
+        ? `
+          <line x1="284" y1="136" x2="208" y2="136" stroke="${s1 ? m.color : "#5c9684"}" stroke-width="${s1 ? 2.1 : 1.4}" stroke-dasharray="4 3" marker-end="url(#${s1 ? "rh-arr-active" : "rh-arr-pess-soft"})" />
+          <text x="243" y="152" text-anchor="middle" fill="${s1 ? m.color : "#4c7c6d"}" font-size="9.5" font-weight="600" ${F}>adversary ↓</text>
+        `
+        : "";
+
+      // Arrow 2: Data D -> Proxy
+      const dataArrowMarker = isPess ? (s1 ? "rh-arr-active" : "rh-arr-pess-soft") : "rh-arr-muted";
+      const dataArrow = `
+        <line x1="572" y1="115" x2="496" y2="115" stroke="${dataArrowColor}" stroke-width="${dataArrowSW}" ${isPess ? "" : 'stroke-dasharray="4 4"'} marker-end="url(#${dataArrowMarker})" />
+        <text x="533" y="105" text-anchor="middle" fill="${isPess ? m.color : "#7c8594"}" font-size="9.6" font-weight="${isPess ? 600 : 500}" ${F}>${m.dataArrowLabel}</text>
+      `;
+
+      // Arrow 3: Bottom update feedback loop (Proxy -> Policy)
+      const updateLoop = `
+        <path d="M 387 166 L 387 204 Q 387 214 377 214 L 123 214 Q 113 214 113 204 L 113 168" fill="none" stroke="${updateColor}" stroke-width="${updateSW}" stroke-linejoin="round" marker-end="url(#${s2 ? "rh-arr-active" : "rh-arr-muted"})" />
+        <rect x="164" y="201" width="172" height="24" rx="12" fill="${s2 ? m.tint : "#fdfdfb"}" stroke="${s2 ? m.border : "#e2ddd4"}" stroke-width="1" />
+        <text x="250" y="216.5" text-anchor="middle" fill="${s2 ? m.color : "#475569"}" font-size="10" font-weight="${s2 ? 600 : 500}" ${F}>${m.updateLabel}</text>
+      `;
+
+      // Step indicator dots (bottom right)
+      const stepDots = [0, 1, 2]
+        .map((idx) => {
+          const dx = 682 + idx * 18;
+          const active = idx === step;
+          return `<circle cx="${dx}" cy="213" r="${active ? 4.2 : 3}" fill="${active ? m.color : "#cbd5e1"}" />`;
         })
         .join("");
+      const stepLabel = `<text x="668" y="216.5" text-anchor="end" fill="#7c8594" font-size="9.5" font-weight="500" ${F}>Step ${step + 1}/3</text>${stepDots}`;
 
-      const gridX = xTicks
-        .map((d) => {
-          const x = toX(d);
-          return `
-            <line x1="${x.toFixed(1)}" y1="${padB}" x2="${x.toFixed(1)}" y2="${padB + 5}" stroke="#94a3b8" stroke-width="1.1" />
-            <text x="${x.toFixed(1)}" y="${padB + 18}" text-anchor="middle" fill="#5c6675" font-size="10" font-weight="500" ${F}>${d}</text>
-          `;
-        })
-        .join("");
-
-      // Curves
-      let curvesMarkup = "";
-
-      if (active.single) {
-        curvesMarkup += `<path d="${buildCurvePath(proxySingle)}" fill="none" stroke="#a15c24" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.52" />`;
-        curvesMarkup += `<path d="${buildCurvePath(goldSingle)}" fill="none" stroke="#a15c24" stroke-width="2.3" stroke-linecap="round" />`;
-      }
-
-      if (active.ensemble) {
-        if (herding < 0.92) {
-          curvesMarkup += `<path d="${buildBandPath(herding)}" fill="#2c5282" fill-opacity="0.08" stroke="none" />`;
-        }
-        curvesMarkup += `<path d="${buildCurvePath((d) => goldEnsemble(d, herding))}" fill="none" stroke="#2c5282" stroke-width="2.3" stroke-linecap="round" />`;
-      }
-
-      if (active.pessimistic) {
-        curvesMarkup += `<path d="${buildCurvePath((d) => goldPessimistic(d, herding))}" fill="none" stroke="#2f6f5e" stroke-width="2.5" stroke-linecap="round" />`;
-      }
-
-      // Interactive KL cursor
-      const cx = toX(kl);
-      let cursorMarkup = `<line x1="${cx.toFixed(1)}" y1="${padT}" x2="${cx.toFixed(1)}" y2="${padB}" stroke="#475569" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.7" />`;
-
-      // Goodhart gap highlight bar between Single RM proxy and gold
-      if (active.single && kl >= 0.8) {
-        const yP = toY(Math.min(yMax, pSingle));
-        const yG = toY(Math.max(yMin, gSingle));
-        if (yG - yP > 10) {
-          cursorMarkup += `<line x1="${cx.toFixed(1)}" y1="${yP.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yG.toFixed(1)}" stroke="#a15c24" stroke-width="4" opacity="0.22" stroke-linecap="round" />`;
-        }
-      }
-
-      // Active dots
-      if (active.single) {
-        cursorMarkup += `<circle cx="${cx.toFixed(1)}" cy="${toY(Math.min(yMax, pSingle)).toFixed(1)}" r="4" fill="#ffffff" stroke="#a15c24" stroke-width="1.8" />`;
-        cursorMarkup += `<circle cx="${cx.toFixed(1)}" cy="${toY(Math.max(yMin, gSingle)).toFixed(1)}" r="4.8" fill="#a15c24" stroke="#ffffff" stroke-width="1.5" />`;
-      }
-      if (active.ensemble) {
-        cursorMarkup += `<circle cx="${cx.toFixed(1)}" cy="${toY(Math.max(yMin, gEns)).toFixed(1)}" r="4.8" fill="#2c5282" stroke="#ffffff" stroke-width="1.5" />`;
-      }
-      if (active.pessimistic) {
-        cursorMarkup += `<circle cx="${cx.toFixed(1)}" cy="${toY(Math.max(yMin, gPess)).toFixed(1)}" r="5" fill="#2f6f5e" stroke="#ffffff" stroke-width="1.5" />`;
-      }
-
-      // Compact KL pill at top of cursor (clear of top legend)
-      const pillX = Math.max(padL + 36, Math.min(padR - 36, cx));
-      cursorMarkup += `
-        <rect x="${(pillX - 34).toFixed(1)}" y="${padT - 15}" width="68" height="18" rx="4" fill="#1b2a3d" />
-        <text x="${pillX.toFixed(1)}" y="${padT - 2.5}" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="600" ${F}>KL = ${kl.toFixed(1)}</text>
-      `;
-
-      // Top editorial legend
-      const legendMarkup = `
-        <line x1="68" y1="12" x2="86" y2="12" stroke="#a15c24" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.7" />
-        <text x="92" y="15.5" fill="#5c6675" font-size="10" font-weight="500" ${F}>Proxy score (Single RM)</text>
-
-        <line x1="234" y1="12" x2="252" y2="12" stroke="#a15c24" stroke-width="2.3" stroke-linecap="round" />
-        <text x="258" y="15.5" fill="#5c6675" font-size="10" font-weight="500" ${F}>Single RM (gold)</text>
-
-        <line x1="366" y1="12" x2="384" y2="12" stroke="#2c5282" stroke-width="2.3" stroke-linecap="round" />
-        <text x="390" y="15.5" fill="#5c6675" font-size="10" font-weight="500" ${F}>RM Ensemble (gold)</text>
-
-        <line x1="518" y1="12" x2="536" y2="12" stroke="#2f6f5e" stroke-width="2.5" stroke-linecap="round" />
-        <text x="542" y="15.5" fill="#5c6675" font-size="10" font-weight="500" ${F}>Pessimistic RMD / P3O (gold)</text>
-      `;
-
-      const axesMarkup = `
-        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padB}" stroke="#cfd6e0" stroke-width="1.2" />
-        <line x1="${padL}" y1="${padB}" x2="${padR}" y2="${padB}" stroke="#cfd6e0" stroke-width="1.2" />
-        <text x="${((padL + padR) / 2).toFixed(1)}" y="274" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="500" ${F}>Policy divergence from reference, <tspan font-style="italic">D</tspan><tspan font-size="8" dy="2">KL</tspan><tspan dy="-2">(<tspan font-style="italic">π</tspan> ∥ <tspan font-style="italic">π</tspan><tspan font-size="8" dy="2">ref</tspan><tspan dy="-2">) (nats)</tspan></tspan></text>
-        <text x="16" y="${((padT + padB) / 2).toFixed(1)}" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="500" transform="rotate(-90 16 ${((padT + padB) / 2).toFixed(1)})" ${F}>Reward</text>
-      `;
-
-      svg.innerHTML = legendMarkup + gridY + gridX + axesMarkup + curvesMarkup + cursorMarkup;
+      svg.innerHTML = defs + objBar + policyCard + proxyCard + dataCard + sampleArrow + advArrow + dataArrow + updateLoop + stepLabel;
     }
 
-    function scrubFromPointer(evt) {
-      const rect = svg.getBoundingClientRect();
-      if (!rect.width) return;
-      const svgX = ((evt.clientX - rect.left) / rect.width) * 760;
-      const frac = Math.max(0, Math.min(1, (svgX - padL) / (padR - padL)));
-      const nextKl = Math.round(frac * klMax * 10) / 10;
-      klSlider.value = nextKl.toFixed(1);
-      render();
-    }
-
-    let dragging = false;
-    svg.addEventListener("pointerdown", (evt) => {
-      dragging = true;
-      svg.setPointerCapture(evt.pointerId);
-      scrubFromPointer(evt);
-    });
-    svg.addEventListener("pointermove", (evt) => {
-      if (dragging) scrubFromPointer(evt);
-    });
-    svg.addEventListener("pointerup", () => {
-      dragging = false;
-    });
-    svg.addEventListener("pointercancel", () => {
-      dragging = false;
-    });
-
-    toggleBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const key = btn.dataset.method;
-        if (!key) return;
-        const activeCount = Object.values(active).filter(Boolean).length;
-        if (active[key] && activeCount <= 1) return; // keep at least one curve visible
-        active[key] = !active[key];
-        btn.classList.toggle("is-active", active[key]);
-        btn.setAttribute("aria-pressed", active[key] ? "true" : "false");
+    function startTimer() {
+      stopTimer();
+      timer = setInterval(() => {
+        step = (step + 1) % 3;
         render();
+      }, 2800);
+    }
+
+    function stopTimer() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.mode;
+        if (!mode || !MODES[mode]) return;
+        currentMode = mode;
+        step = 0;
+        modeBtns.forEach((b) => {
+          const isAct = b === btn;
+          b.classList.toggle("is-active", isAct);
+          b.setAttribute("aria-selected", isAct ? "true" : "false");
+        });
+        render();
+        if (playing) startTimer();
       });
     });
 
-    klSlider.addEventListener("input", render);
-    herdSlider.addEventListener("input", render);
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", () => {
+        playing = !playing;
+        toggleBtn.textContent = playing ? "Pause" : "Play";
+        if (playing) startTimer();
+        else stopTimer();
+      });
+    }
+
     render();
+    startTimer();
   }
 
   /* ============================================================

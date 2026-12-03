@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/style.css?v=68" />
+  <link rel="stylesheet" href="assets/css/style.css?v=69" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true"></div>
@@ -164,39 +164,31 @@
 
       <!-- Demo 4: Reward Hacking -->
       <article class="chalk-shell" id="demo-reward-hacking">
-        <h2 class="demo-card-title">Mitigating Reward Hacking</h2>
+        <div class="demo-title-row">
+          <h2 class="demo-card-title">Mitigating Reward Hacking</h2>
+          <button id="rh-anim-toggle" type="button" class="demo-btn">Pause</button>
+        </div>
         <p class="demo-desc">
           Aligning a language model against a learned reward or preference model (we can call this a proxy model) invites overoptimization. Often the proxy is trained on a fixed preference dataset, and its predictions can become unreliable outside the training data support. Of course, this is expected to happen during training as optimization drives the policy toward samples with higher and higher proxy scores (and potentially quite different from those found in the original preference data). If the proxy scores are inaccurate, true quality can rapidly collapse even as training scores continue to rise (reward hacking). A natural fix is to aggregate an ensemble of reward models, which in <a href="https://arxiv.org/abs/2312.09244" target="_blank" rel="noopener">Eisenstein et al. (2024)</a> we show mitigates hacking when members differ across pretraining seeds, yet still fails when all models share systematic blind spots. For offline alignment, where DPO can overfit finite preference data into degenerate policies, we distill a plausible family of reward models under a pessimistic objective (<a href="https://arxiv.org/abs/2405.19316" target="_blank" rel="noopener">Fisch et al., 2025</a>), and for online RLHF we formulate pessimistic policy optimization as a minimax game against an adversarial preference model inside a data-consistent set (<a href="https://arxiv.org/abs/2503.06810" target="_blank" rel="noopener">Gupta et al., 2025</a>).
         </p>
         <p class="demo-desc">
-          In the toy plot below, drag the KL divergence slider (<span class="math">D</span><sub>KL</sub>(<span class="math">&pi;</span> &parallel; <span class="math">&pi;</span><sub>ref</sub>)), which measures how far the trained policy <span class="math">&pi;</span> has drifted from the initial reference policy <span class="math">&pi;</span><sub>ref</sub>, to see the single reward model's proxy score keep climbing while its true gold reward peaks and falls. Increasing the shared bias slider pushes models to share correlated errors so both the ensemble and pessimistic optimization lose ground, though pessimism still avoids the worst out-of-support collapse by refusing to exploit regions where data-consistent models disagree.
+          The diagram below contrasts the training loop and objective across these three approaches. Switch modes to see how a frozen single reward model leaves blind spots open to exploitation, how ensembling aggregates multiple seeds while remaining frozen, and how pessimistic minimax optimization keeps the preference data active as a constraint on an adversarial proxy.
         </p>
         <div class="demo-controls rh-controls">
-          <div class="demo-control-group">
-            <label for="rh-kl">KL (<span class="math">D</span><sub>KL</sub>):</label>
-            <input id="rh-kl" type="range" min="0.0" max="12.0" step="0.1" value="6.5" />
-            <span id="rh-kl-val" class="demo-val">6.5</span>
-          </div>
-          <div class="demo-control-group">
-            <label for="rh-herding">Shared bias:</label>
-            <input id="rh-herding" type="range" min="0.00" max="1.00" step="0.05" value="0.35" />
-            <span id="rh-herding-val" class="demo-val">0.35</span>
-          </div>
-          <div class="rh-toggles" role="group" aria-label="Toggle methods">
-            <button type="button" class="rh-toggle is-active" data-method="single" aria-pressed="true"><span class="rh-dot rh-dot-single"></span>Single RM</button>
-            <button type="button" class="rh-toggle is-active" data-method="ensemble" aria-pressed="true"><span class="rh-dot rh-dot-ensemble"></span>RM Ensemble</button>
-            <button type="button" class="rh-toggle is-active" data-method="pessimistic" aria-pressed="true"><span class="rh-dot rh-dot-pessimistic"></span>Pessimistic</button>
+          <div class="rh-toggles" role="tablist" aria-label="Training objective mode">
+            <button type="button" class="rh-toggle is-active" data-mode="single" role="tab" aria-selected="true"><span class="rh-dot rh-dot-single"></span>Single RM</button>
+            <button type="button" class="rh-toggle" data-mode="ensemble" role="tab" aria-selected="false"><span class="rh-dot rh-dot-ensemble"></span>RM Ensemble</button>
+            <button type="button" class="rh-toggle" data-mode="pessimistic" role="tab" aria-selected="false"><span class="rh-dot rh-dot-pessimistic"></span>Pessimistic Minimax</button>
           </div>
         </div>
         <div class="market-stage">
-          <div class="stage-prompt" id="rh-stage-prompt"><span class="stage-label">Setup:</span> True (gold) reward vs. proxy score as optimization moves <span class="math">&pi;</span> away from <span class="math">&pi;</span><sub>ref</sub> (click or drag chart to inspect KL)</div>
-          <svg id="rh-svg" viewBox="0 0 760 286" role="img" aria-label="Interactive Goodhart curves comparing single reward model proxy and gold reward against a reward model ensemble and pessimistic policy optimization across KL divergence"></svg>
-          <div id="rh-caption" class="market-caption">At KL = 6.5, the single RM is already overoptimizing while the ensemble and pessimistic policy stay near peak gold reward.</div>
+          <svg id="rh-svg" viewBox="0 0 760 250" role="img" aria-label="Interactive training loop diagram comparing Single RM RLHF, RM Ensemble, and Pessimistic Minimax policy optimization"></svg>
+          <div id="rh-caption" class="market-caption">Step 1: Policy &pi;<sub>&theta;</sub> samples responses y, gradually shifting outside the preference data support.</div>
         </div>
         <div class="demo-metrics">
-          <span class="demo-metric">Single RM (gold / proxy): <strong id="rh-metric-single">+0.54 / +1.99</strong></span>
-          <span class="demo-metric">RM Ensemble (gold): <strong id="rh-metric-ensemble">+1.34</strong></span>
-          <span class="demo-metric">Pessimistic (gold): <strong id="rh-metric-pessimistic">+1.44</strong></span>
+          <span class="demo-metric">Proxy: <strong id="rh-metric-proxy">Frozen after pre-fit</strong></span>
+          <span class="demo-metric">Out-of-support: <strong id="rh-metric-oos">Blind spots exploited</strong></span>
+          <span class="demo-metric">Failure mode: <strong id="rh-metric-limit">Overoptimizes at high KL</strong></span>
         </div>
         <p class="demo-papers">
           Papers: <a href="publications.html#paper-eisenstein2024herding">Helping or Herding?</a> · <a href="publications.html#paper-fisch2025rmd">Robust Preference Optimization</a> · <a href="publications.html#paper-gupta2025pessimism">Pessimistic Policy Optimization</a>
@@ -245,7 +237,7 @@
     </div>
   </footer>
 
-  <script src="assets/js/demos.js?v=64"></script>
+  <script src="assets/js/demos.js?v=66"></script>
   <script src="assets/js/main.js?v=52"></script>
 </body>
 </html>

@@ -857,27 +857,14 @@ h1, h2, h3, .hero-role, .page-subtitle {
 
 /* Reward Hacking Demo method toggles */
 .rh-controls {
-  gap: 10px 12px;
-}
-
-.rh-controls .demo-control-group {
-  gap: 7px;
-}
-
-.rh-controls input[type="range"] {
-  width: 86px;
-}
-
-.rh-controls .demo-val {
-  min-width: 28px;
+  gap: 8px 12px;
 }
 
 .rh-toggles {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
-  margin-left: auto;
 }
 
 .rh-toggle {
@@ -887,25 +874,26 @@ h1, h2, h3, .hero-role, .page-subtitle {
   background: var(--bg-card);
   border: 1px solid var(--border-strong);
   color: var(--text-muted);
-  padding: 4px 10px;
+  padding: 5px 12px;
   border-radius: 7px;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.15s ease;
-  opacity: 0.62;
+  opacity: 0.72;
 }
 
 .rh-toggle:hover {
   border-color: var(--accent);
   color: var(--text);
-  opacity: 0.9;
+  opacity: 0.95;
 }
 
 .rh-toggle.is-active {
   color: var(--text);
-  border-color: rgba(44, 82, 130, 0.38);
+  border-color: rgba(44, 82, 130, 0.42);
   background: #ffffff;
+  font-weight: 600;
   opacity: 1;
 }
 
@@ -929,9 +917,7 @@ h1, h2, h3, .hero-role, .page-subtitle {
 }
 
 #rh-svg {
-  cursor: ew-resize;
   user-select: none;
-  touch-action: pan-y;
 }
 
 .service-list {
