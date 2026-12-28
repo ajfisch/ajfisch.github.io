@@ -208,11 +208,29 @@ I am a Staff Research Scientist at Google DeepMind. Most of my research is about
 \section{Education}
 \resumeSubHeadingListStart
 
-  \resumeSubheading
-    {Massachusetts Institute of Technology (MIT)}{Cambridge, MA}
-    {Ph.D. in Electrical Engineering and Computer Science \ {\color{rulegray}|}\ GPA: 4.9/5.0}{Sep 2017 -- Sep 2023}
+  % MIT with LinkedIn-style vertical progression timeline (Ph.D. -> S.M.)
+  \item[]
+  \begin{tabular*}{\linewidth}{l@{\extracolsep{\fill}}r}
+    \textbf{Massachusetts Institute of Technology (MIT)} & {\small\color{muted}Cambridge, MA} \\
+  \end{tabular*}\\[3pt]
+  \begin{tikzpicture}[baseline=(top.base)]
+    \draw[color=rulegray, line width=0.9pt] (0,0) -- (0,-15.5pt);
+    \fill[navy] (0,0) circle (2.3pt);
+    \fill[muted] (0,-15.5pt) circle (2.1pt);
+    \node[anchor=west, inner sep=0pt] (top) at (11pt, 0) {%
+      \makebox[\dimexpr\linewidth-11pt\relax][s]{%
+        \textit{\small Ph.D. in Electrical Engineering and Computer Science \ {\color{rulegray}|}\ GPA: 4.9/5.0}\hfill{\small\color{muted}Sep 2020 -- Sep 2023}%
+      }%
+    };
+    \node[anchor=west, inner sep=0pt] at (11pt, -15.5pt) {%
+      \makebox[\dimexpr\linewidth-11pt\relax][s]{%
+        \textit{\small S.M. in Electrical Engineering and Computer Science}\hfill{\small\color{muted}Sep 2017 -- May 2020}%
+      }%
+    };
+  \end{tikzpicture}
   \begin{eduDetails}
-    Thesis & \href{https://dspace.mit.edu/entities/publication/9e090d0a-8d7b-43b4-845c-f741bc4a7b85}{Conformal Methods for Efficient and Reliable Deep Learning} \\
+    Ph.D. Thesis & \href{https://dspace.mit.edu/entities/publication/9e090d0a-8d7b-43b4-845c-f741bc4a7b85}{Conformal Methods for Efficient and Reliable Deep Learning} \\
+    S.M. Thesis & \href{https://dspace.mit.edu/entities/publication/e20db296-6df4-4362-b2e6-6a207038db86}{Typology-Aware Neural Dependency Parsing: Challenges and Directions} \\
     Advisors & Regina Barzilay and Tommi Jaakkola \\
   \end{eduDetails}
 
